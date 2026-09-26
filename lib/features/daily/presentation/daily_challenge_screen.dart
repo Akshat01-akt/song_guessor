@@ -25,20 +25,10 @@ class DailyChallengeScreen extends ConsumerWidget {
     await Future.wait([ref.read(dailyChallengeProvider.future), ref.read(dailyLeaderboardProvider.future)]);
   }
 
+  // The one-attempt warning lives in the quiz screen's "Ready?" dialog —
+  // fetching the quiz doesn't use the attempt, starting the session does.
   Future<void> _play(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: 'Start the Daily Challenge?',
-      message: "You get one attempt per day — leaving the quiz early still uses it.",
-      confirmLabel: 'Start',
-    );
-    if (!confirmed || !context.mounted) return;
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: AppLoader(size: 32)),
-    );
+    showAppLoadingDialog(context, message: "Loading today's challenge...");
     try {
       final quiz = await ref.read(dailyChallengeApiProvider).getQuiz();
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();

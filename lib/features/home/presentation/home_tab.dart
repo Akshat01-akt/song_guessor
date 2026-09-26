@@ -20,11 +20,7 @@ class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
 
   Future<void> _startQuickPlay(BuildContext context, WidgetRef ref) async {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: AppLoader(size: 32)),
-    );
+    showAppLoadingDialog(context, message: 'Building your quiz...');
     try {
       final quiz = await ref
           .read(quizRepositoryProvider)

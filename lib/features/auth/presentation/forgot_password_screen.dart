@@ -9,9 +9,6 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/widgets.dart';
 import '../data/auth_repository.dart';
 
-/// Two-step password reset: enter email → backend emails a 6-digit code →
-/// enter the code and a new password. On success the user goes back to
-/// login to sign in with the new password.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 

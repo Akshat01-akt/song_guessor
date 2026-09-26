@@ -46,11 +46,7 @@ class PlayTab extends ConsumerWidget {
       Color(int.tryParse('FF${hex.replaceFirst('#', '')}', radix: 16) ?? AppColors.primary.toARGB32());
 
   Future<void> _startPack(BuildContext context, WidgetRef ref, QuizPack pack) async {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: AppLoader(size: 32)),
-    );
+    showAppLoadingDialog(context, message: 'Building your quiz...');
     try {
       final quiz = await ref.read(quizPackApiProvider).createPackQuiz(pack.id);
       if (context.mounted) Navigator.of(context, rootNavigator: true).pop();

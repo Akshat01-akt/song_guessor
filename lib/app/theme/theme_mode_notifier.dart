@@ -10,6 +10,8 @@ const _themeModeKey = 'theme_mode';
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
+
+
     final saved = ref.watch(localStorageServiceProvider).getString(_themeModeKey);
     return switch (saved) {
       'light' => ThemeMode.light,

@@ -45,11 +45,14 @@ class QuizPlayNotifier extends Notifier<QuizPlayState> {
       _ticker?.cancel();
       _player.dispose();
     });
-    unawaited(_start());
-    return QuizPlayState(phase: QuizPhase.starting, quiz: _quiz);
+    return QuizPlayState(phase: QuizPhase.ready, quiz: _quiz);
   }
 
-  Future<void> _start() async {
+  /// Called once the player confirms the "Ready?" dialog — only then is the
+  /// session created (which uses a Daily Challenge attempt) and audio played.
+  Future<void> begin() async {
+    if (state.phase != QuizPhase.ready) return;
+    state = state.copyWith(phase: QuizPhase.starting);
     try {
       final session = await ref.read(quizRepositoryProvider).startSession(_quiz.id);
       state = state.copyWith(session: session);

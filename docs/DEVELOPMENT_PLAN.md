@@ -7,7 +7,7 @@ for points/streaks/leaderboard rank.
 > **Assumptions locked in for this plan** (call these out if you want them
 > changed — they drive the package/backend choices below):
 > - **Backend:** FastAPI + PostgreSQL + Redis, in a separate service — not
->   Supabase. This repo (`song_guessor`) is the Flutter client only.
+>   Supabase. It lives in `backend/` in this repo, next to the Flutter client.
 > - **Music provider (MVP):** iTunes Search API for metadata/artwork/preview
 >   audio (artist/genre/random quiz modes) + Deezer for playlist import only.
 >   Switched from the originally-planned Spotify Web API after live testing
@@ -17,6 +17,16 @@ for points/streaks/leaderboard rank.
 >   either provider at this scale.
 > - **State management:** `flutter_riverpod` (no code-generation variant) —
 >   simplest option that satisfies the async/provider needs below.
+
+---
+
+## 0. Status trackers
+
+Live phase status is tracked in separate files, not here:
+
+- [`MOBILE_STATUS.md`](MOBILE_STATUS.md) — Flutter app phases, what's done, what's next
+- [`WEBSITE_STATUS.md`](WEBSITE_STATUS.md) — Next.js website phases (W0–W6)
+- [`API_REFERENCE.md`](API_REFERENCE.md) — the shared FastAPI endpoints both clients use
 
 ---
 
@@ -135,6 +145,7 @@ design system exists.
 | 19 | Monetization (post-MVP) — free vs premium tiers | — |
 | 20 | Testing — unit (scoring/streak/randomization), widget, integration | 5–7 days |
 | 21 | CI/CD — GitHub Actions: analyze → test → build → release | 3–5 days |
+| 22 | Web client — Next.js frontend on the same FastAPI backend (built in parallel with mobile) | TBD |
 
 **MVP = phases 0–14.** Solo, part-time: roughly 8–12 weeks, driven mostly by
 how much friction the Spotify integration turns out to have.

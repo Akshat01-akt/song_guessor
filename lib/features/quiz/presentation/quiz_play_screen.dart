@@ -9,6 +9,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/widgets.dart';
 import '../domain/checkpoint_scoring.dart';
 import '../domain/models/quiz_models.dart';
+import 'game_mode_style.dart';
 import 'quiz_play_notifier.dart';
 import 'quiz_play_state.dart';
 
@@ -17,16 +18,55 @@ import 'quiz_play_state.dart';
 /// a guess or timeout. Business logic (timing,
 /// scoring readout, session/answer calls) lives in [QuizPlayNotifier] —
 /// this widget only renders state and forwards taps.
-class QuizPlayScreen extends ConsumerWidget {
+class QuizPlayScreen extends ConsumerStatefulWidget {
   const QuizPlayScreen({super.key, required this.quiz});
 
   final Quiz quiz;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuizPlayScreen> createState() => _QuizPlayScreenState();
+}
+
+class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
+  Quiz get quiz => widget.quiz;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _askReady());
+  }
+
+  /// Nothing starts (no session, no audio) until the player confirms.
+  Future<void> _askReady() async {
+    final mode = quiz.gameMode;
+    final isDaily = quiz.sourceType == QuizSourceType.daily;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: 'Ready to play?',
+      message: isDaily
+          ? 'You get one attempt per day — leaving the quiz early still uses it.'
+          : mode.tagline,
+      icon: isDaily ? Icons.today_rounded : mode.icon,
+      accentColor: isDaily ? AppColors.scoreGold : mode.color,
+      confirmLabel: "Let's go",
+      cancelLabel: 'Not yet',
+      barrierDismissible: false,
+      content: _ReadyDetails(quiz: quiz),
+    );
+    if (!mounted) return;
+    if (confirmed) {
+      ref.read(quizPlayNotifierProvider(quiz).notifier).begin();
+    } else {
+      context.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(quizPlayNotifierProvider(quiz));
     final notifier = ref.read(quizPlayNotifierProvider(quiz).notifier);
     final canLeaveFreely =
+        state.phase == QuizPhase.ready ||
         state.phase == QuizPhase.starting ||
         state.phase == QuizPhase.finished ||
         state.phase == QuizPhase.error;
@@ -51,7 +91,7 @@ class QuizPlayScreen extends ConsumerWidget {
             ? null
             : AppBar(
                 title: Text(
-                  state.phase == QuizPhase.starting
+                  state.phase == QuizPhase.ready || state.phase == QuizPhase.starting
                       ? 'Get ready'
                       : quiz.gameMode.isEndless
                       ? 'Question ${state.questionIndex + 1}'
@@ -60,6 +100,7 @@ class QuizPlayScreen extends ConsumerWidget {
               ),
         body: SafeArea(
           child: switch (state.phase) {
+            QuizPhase.ready => const SizedBox.shrink(),
             QuizPhase.starting => AppLoader.fullScreen(message: 'Setting up your quiz...'),
             QuizPhase.error => AppErrorState(
               message: state.errorMessage ?? 'Something went wrong.',
@@ -782,6 +823,60 @@ class _StatColumn extends StatelessWidget {
         Text(value, style: AppTypography.title),
         const SizedBox(height: 2),
         Text(label, style: AppTypography.caption),
+      ],
+    );
+  }
+}
+
+/// Mode / length / difficulty chips shown in the "Ready?" dialog.
+class _ReadyDetails extends StatelessWidget {
+  const _ReadyDetails({required this.quiz});
+
+  final Quiz quiz;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = quiz.gameMode;
+    final difficulty = quiz.difficulty.name;
+    final chips = [
+      (icon: mode.icon, label: mode.displayName, color: mode.color),
+      (
+        icon: Icons.queue_music_rounded,
+        label: mode.isEndless ? "Until you're out" : '${quiz.questionCount} songs',
+        color: AppColors.info,
+      ),
+      (
+        icon: Icons.speed_rounded,
+        label: '${difficulty[0].toUpperCase()}${difficulty.substring(1)}',
+        color: AppColors.secondary,
+      ),
+    ];
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final (i, chip) in chips.indexed)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs + 2),
+            decoration: BoxDecoration(
+              color: chip.color.withValues(alpha: 0.14),
+              borderRadius: AppRadius.fullRadius,
+              border: Border.all(color: chip.color.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(chip.icon, size: 16, color: chip.color),
+                const SizedBox(width: AppSpacing.xs + 2),
+                Text(
+                  chip.label,
+                  style: context.textTheme.labelLarge?.copyWith(color: context.colors.textPrimary),
+                ),
+              ],
+            ),
+          ).animate().fadeIn(delay: (120 + i * 70).ms, duration: 250.ms).slideY(begin: 0.3, end: 0),
       ],
     );
   }

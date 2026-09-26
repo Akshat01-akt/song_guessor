@@ -1,7 +1,7 @@
 import '../domain/checkpoint_scoring.dart';
 import '../domain/models/quiz_models.dart';
 
-enum QuizPhase { starting, playing, locked, finished, error }
+enum QuizPhase { ready, starting, playing, locked, finished, error }
 
 /// Immutable state for one quiz play-through. `lastResult` only reflects the
 /// just-answered question (cleared when advancing) and drives the tile
