@@ -1,6 +1,6 @@
 {
-    "name": "song_guessor",
-    "short_name": "song_guessor",
+    "name": "Songzy",
+    "short_name": "Songzy",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

@@ -4,19 +4,17 @@ import '../../core/providers/core_providers.dart';
 
 const _themeModeKey = 'theme_mode';
 
-/// Persisted light/dark/system preference. Defaults to following the OS
-/// (`ThemeMode.system`) until the user explicitly toggles it, then
+/// Persisted light/dark/system preference. Defaults to dark (the look the
+/// app is designed around) until the user explicitly toggles it, then
 /// remembers that choice across launches.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {
-
-
     final saved = ref.watch(localStorageServiceProvider).getString(_themeModeKey);
     return switch (saved) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
     };
   }
 

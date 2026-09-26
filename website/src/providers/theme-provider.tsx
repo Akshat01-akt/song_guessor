@@ -1,26 +1,27 @@
 "use client";
 
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import { THEME_KEY } from "@/lib/init-scripts";
 
 export type ThemeChoice = "system" | "light" | "dark";
-const KEY = "sg.theme";
+const KEY = THEME_KEY;
 
-/** Inlined in <head>: applies a saved light/dark choice before first paint. */
-export const themeInitScript = `try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+// Dark is the default: with nothing saved the site is dark; "system" is an
+// explicit choice to follow the OS. The pre-paint script is in lib/init-scripts.ts.
 
 const listeners = new Set<() => void>();
 
 function readChoice(): ThemeChoice {
   try {
     const t = localStorage.getItem(KEY);
-    return t === "light" || t === "dark" ? t : "system";
+    return t === "light" || t === "system" ? t : "dark";
   } catch {
-    return "system";
+    return "dark";
   }
 }
 
 const ThemeContext = createContext<{ theme: ThemeChoice; setTheme: (t: ThemeChoice) => void }>({
-  theme: "system",
+  theme: "dark",
   setTheme: () => {},
 });
 
@@ -31,13 +32,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return () => listeners.delete(cb);
     },
     readChoice,
-    () => "system" as ThemeChoice,
+    () => "dark" as ThemeChoice,
   );
 
   const setTheme = useCallback((t: ThemeChoice) => {
     try {
-      if (t === "system") localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, t);
+      localStorage.setItem(KEY, t);
     } catch {
       /* storage blocked — applies for this visit only */
     }

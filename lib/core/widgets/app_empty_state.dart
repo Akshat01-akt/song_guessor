@@ -28,11 +28,16 @@ class AppEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: context.colors.textSecondary)
+            Container(
+              height: 72,
+              width: 72,
+              decoration: BoxDecoration(color: context.colors.surfaceElevated, shape: BoxShape.circle),
+              child: Icon(icon, size: 32, color: context.colors.textSecondary),
+            )
                 .animate()
                 .fadeIn(duration: 300.ms)
                 .scaleXY(begin: 0.85, end: 1, curve: Curves.easeOut),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               message,
               textAlign: TextAlign.center,

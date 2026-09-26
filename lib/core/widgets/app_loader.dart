@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../app/theme/app_colors.dart';
+import '../../app/theme/app_spacing.dart';
+import '../utils/context_extensions.dart';
+import 'equalizer_bars.dart';
 
 /// Standard loading indicator. Use [AppLoader.fullScreen] for a whole-screen
 /// loading state and the bare constructor when embedding inline (e.g. inside
@@ -16,7 +19,7 @@ class AppLoader extends StatelessWidget {
     return SizedBox(
       height: size,
       width: size,
-      child: const CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+      child: const CircularProgressIndicator(strokeWidth: 2.2, strokeCap: StrokeCap.round, color: AppColors.primary),
     );
   }
 }
@@ -32,10 +35,13 @@ class _FullScreenLoader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AppLoader(size: 32),
+          const EqualizerBars(barCount: 5, height: 30, color: AppColors.primary),
           if (message != null) ...[
-            const SizedBox(height: 12),
-            Text(message!, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              message!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
+            ),
           ],
         ],
       ),

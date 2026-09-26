@@ -34,7 +34,8 @@ export default function QuizPlayPage() {
   }, [phase, queryClient]);
 
   const inProgress = phase === "playing" || phase === "locked";
-  const leave = () => (inProgress ? setConfirmLeave(true) : router.push("/"));
+  const exitTo = isDaily ? "/daily" : "/";
+  const leave = () => (inProgress ? setConfirmLeave(true) : router.push(exitTo));
 
   if (quiz.isError) {
     return (
@@ -64,7 +65,7 @@ export default function QuizPlayPage() {
   return (
     <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-16 pt-5">
       <header className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" className="h-10 w-10 px-0" aria-label="Leave quiz" onClick={leave}>
+        <Button variant="ghost" size="icon" aria-label="Leave quiz" onClick={leave}>
           <X className="size-5" />
         </Button>
         <span className="text-sm font-medium text-muted">{title}</span>
@@ -96,7 +97,7 @@ export default function QuizPlayPage() {
         message={isDaily ? "Today's Daily Challenge attempt is already used — leaving won't give it back." : "Your progress on this quiz will be lost."}
         confirmLabel="Leave"
         accent="var(--danger)"
-        onConfirm={() => router.push("/")}
+        onConfirm={() => router.push(exitTo)}
         onCancel={() => setConfirmLeave(false)}
       />
     </div>

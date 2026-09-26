@@ -6,10 +6,10 @@ extension RankTierStyle on RankTier {
   String get label => name[0].toUpperCase() + name.substring(1);
 
   Color get color => switch (this) {
-    RankTier.bronze => const Color(0xFFCD8A4E),
-    RankTier.silver => const Color(0xFFB8C2CC),
+    RankTier.bronze => const Color(0xFFB08868),
+    RankTier.silver => const Color(0xFF9EA5AB),
     RankTier.gold => AppColors.scoreGold,
-    RankTier.platinum => const Color(0xFF7FDBDA),
+    RankTier.platinum => const Color(0xFF79A3A0),
     RankTier.diamond => AppColors.info,
     RankTier.legend => AppColors.secondary,
   };

@@ -98,28 +98,31 @@ class _QuizPlayScreenState extends ConsumerState<QuizPlayScreen> {
                       : 'Question ${state.questionIndex + 1} of ${quiz.questionCount}',
                 ),
               ),
-        body: SafeArea(
-          child: switch (state.phase) {
-            QuizPhase.ready => const SizedBox.shrink(),
-            QuizPhase.starting => AppLoader.fullScreen(message: 'Setting up your quiz...'),
-            QuizPhase.error => AppErrorState(
-              message: state.errorMessage ?? 'Something went wrong.',
-              onRetry: () => context.pop(),
-              retryLabel: 'Back',
-            ),
-            QuizPhase.finished => _QuizResultsView(
-              quiz: quiz,
-              session: state.session!,
-              gameOver: state.gameOver,
-            ),
-            QuizPhase.playing || QuizPhase.locked => _QuizGameplayView(
-              quiz: quiz,
-              state: state,
-              onSelect: notifier.selectOption,
-              onTogglePlayback: notifier.togglePlayback,
-              onSelectLevel: notifier.selectLevel,
-            ),
-          },
+        body: MusicBackground(
+          variant: MusicBackdrop.quiz,
+          child: SafeArea(
+            child: switch (state.phase) {
+              QuizPhase.ready => const SizedBox.shrink(),
+              QuizPhase.starting => AppLoader.fullScreen(message: 'Setting up your quiz...'),
+              QuizPhase.error => AppErrorState(
+                message: state.errorMessage ?? 'Something went wrong.',
+                onRetry: () => context.pop(),
+                retryLabel: 'Back',
+              ),
+              QuizPhase.finished => _QuizResultsView(
+                quiz: quiz,
+                session: state.session!,
+                gameOver: state.gameOver,
+              ),
+              QuizPhase.playing || QuizPhase.locked => _QuizGameplayView(
+                quiz: quiz,
+                state: state,
+                onSelect: notifier.selectOption,
+                onTogglePlayback: notifier.togglePlayback,
+                onSelectLevel: notifier.selectLevel,
+              ),
+            },
+          ),
         ),
       ),
     );
@@ -271,7 +274,7 @@ class _StreakPill extends StatelessWidget {
                 key: ValueKey(active),
                 onPlay: active ? (c) => c.repeat(reverse: true) : null,
               )
-              .scaleXY(begin: 1, end: 1.22, duration: 650.ms, curve: Curves.easeInOut),
+              .scaleXY(begin: 1, end: 1.1, duration: 900.ms, curve: Curves.easeInOut),
           const SizedBox(width: 6),
           Text(
             '$streak streak',
@@ -373,15 +376,29 @@ class _ClipStage extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.35),
+            color: AppColors.primary.withValues(alpha: 0.16),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: isRevealed
-          ? _RevealedSong(title: revealedTitle, artist: revealedArtist, artworkUrl: revealedArtworkUrl)
+      // Cross-fade into the revealed song instead of swapping instantly.
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 380),
+        switchInCurve: Curves.easeOutCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(scale: Tween(begin: 0.96, end: 1.0).animate(animation), child: child),
+        ),
+        child: isRevealed
+          ? _RevealedSong(
+              key: const ValueKey('revealed'),
+              title: revealedTitle,
+              artist: revealedArtist,
+              artworkUrl: revealedArtworkUrl,
+            )
           : Stack(
+              key: const ValueKey('hidden'),
               alignment: Alignment.center,
               children: [
                 // Soft concentric glow rings behind the equalizer — reads as
@@ -415,6 +432,7 @@ class _ClipStage extends StatelessWidget {
                 ),
               ],
             ),
+      ),
     );
   }
 }
@@ -442,7 +460,7 @@ class _GlowRing extends StatelessWidget {
 }
 
 class _RevealedSong extends StatelessWidget {
-  const _RevealedSong({this.title, this.artist, this.artworkUrl});
+  const _RevealedSong({super.key, this.title, this.artist, this.artworkUrl});
 
   final String? title;
   final String? artist;
@@ -667,7 +685,7 @@ class _LevelChip extends StatelessWidget {
           boxShadow: isCurrent
               ? [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.4),
+                    color: AppColors.primary.withValues(alpha: 0.2),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),

@@ -16,6 +16,7 @@
   --success: #5e8a6a;
   --danger: #b0625b;
   --shadow: 0 1px 2px rgb(30 31 34 / 0.04), 0 8px 24px -12px rgb(30 31 34 / 0.12);
+  --aurora: 20%;
   color-scheme: light;
 }
 
@@ -33,7 +34,8 @@
     --success: #8fbf9c;
     --danger: #d48c84;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
-    color-scheme: dark;
+    --aurora: 30%;
+  color-scheme: dark;
   }
 }
 
@@ -50,6 +52,7 @@
   --success: #8fbf9c;
   --danger: #d48c84;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --aurora: 30%;
   color-scheme: dark;
 }
 
@@ -97,7 +100,407 @@ body {
   animation: eq 1s ease-in-out infinite;
 }
 
+/* Music backdrop (components/music-backdrop.tsx): notes rise from below the
+   fold, the sound wave slides, the record spins. All transform/opacity only. */
+@keyframes note-float {
+  0% { transform: translate3d(0, 0, 0) rotate(-10deg); opacity: 0; }
+  12% { opacity: 0.16; }
+  85% { opacity: 0.16; }
+  100% { transform: translate3d(var(--dx, 0), -115dvh, 0) rotate(14deg); opacity: 0; }
+}
+.note-float {
+  animation: note-float 26s linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes wave-slide {
+  to { transform: translateX(-50%); }
+}
+.wave-slide { animation: wave-slide 18s linear infinite; }
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 40s linear infinite; }
+@keyframes bob-slow {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-18px) rotate(4deg); }
+}
+.bob-slow { animation: bob-slow 12s ease-in-out infinite; }
+
+/* Pedestal/progress fills that grow in once. */
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+}
+.grow-up {
+  transform-origin: bottom;
+  animation: grow-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* HoverCard (components/ui/card.tsx): pointer-following glow, equalizer
+   along the bottom edge, bouncing icon, and a ripple on press. */
+.card-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--card-accent) 20%, transparent),
+    transparent 70%
+  );
+}
+.card-eq {
+  position: absolute;
+  inset-inline: 1.25rem;
+  bottom: 0;
+  z-index: -1;
+  height: 2.25rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.card-eq > span {
+  width: 3px;
+  height: 100%;
+  border-radius: 9999px 9999px 0 0;
+  background: color-mix(in srgb, var(--card-accent) 45%, transparent);
+  transform-origin: bottom;
+  animation: eq 1s ease-in-out infinite paused;
+}
+@media (hover: hover) {
+  .hover-card:not(:disabled):hover .card-spotlight { opacity: 1; }
+  .hover-card:not(:disabled):hover .card-eq { opacity: 0.8; transform: none; }
+  .hover-card:not(:disabled):hover .card-eq > span { animation-play-state: running; }
+  .hover-card:not(:disabled):hover .icon-tile { animation: tile-bop 600ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .hover-card:not(:disabled):hover .lucide-arrow-right { transform: translateX(4px); color: var(--card-accent); }
+}
+.hover-card .lucide-arrow-right { transition: transform 250ms ease, color 250ms ease; }
+@keyframes tile-bop {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.14) rotate(-8deg); }
+  70% { transform: scale(0.96) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.card-ripple {
+  position: absolute;
+  z-index: -1;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--card-accent) 28%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--card-accent) 35%, transparent);
+  animation: card-ripple 700ms ease-out forwards;
+}
+@keyframes card-ripple {
+  to { transform: scale(40); opacity: 0; }
+}
+
+/* Quick Play hero (components/quick-play-hero.tsx). */
+.hero-shimmer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: hero-shimmer 5s ease-in-out infinite;
+}
+@keyframes hero-shimmer {
+  0%, 55% { transform: translateX(-100%); }
+  85%, 100% { transform: translateX(100%); }
+}
+.hero-sonar { animation: hero-sonar 2.2s ease-out infinite; }
+@keyframes hero-sonar {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.hero-note {
+  opacity: 0;
+  animation: hero-note 2.7s ease-out infinite;
+}
+@keyframes hero-note {
+  0% { transform: translate(-50%, 0) scale(0.6) rotate(0); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate(calc(-50% + var(--nx, 0px)), -70px) scale(1.1) rotate(18deg); opacity: 0; }
+}
+
+/* Watermark (components/ui/watermark.tsx): a corner icon animated to match
+   its meaning. */
+.wm { opacity: 0.1; transition: opacity 300ms ease, transform 400ms ease; }
+.wm-icon { display: block; }
+@media (hover: hover) {
+  .hover-card:not(:disabled):hover .wm { opacity: 0.22; transform: scale(1.08); }
+}
+.wm-bob .wm-icon { animation: wm-bob 5s ease-in-out infinite; }
+@keyframes wm-bob {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(6deg); }
+}
+.wm-spin .wm-icon { animation: spin-slow 9s linear infinite; }
+.wm-flicker .wm-icon { transform-origin: 50% 90%; animation: wm-flicker 1.6s ease-in-out infinite; }
+@keyframes wm-flicker {
+  0%, 100% { transform: scale(1, 1) skewX(0); opacity: 1; }
+  25% { transform: scale(0.96, 1.08) skewX(-3deg); opacity: 0.8; }
+  50% { transform: scale(1.04, 0.95) skewX(2deg); opacity: 1; }
+  75% { transform: scale(0.98, 1.05) skewX(-1deg); opacity: 0.85; }
+}
+.wm-beat .wm-icon { animation: wm-beat 1.4s ease-in-out infinite; }
+@keyframes wm-beat {
+  0%, 40%, 100% { transform: scale(1); }
+  10% { transform: scale(1.14); }
+  20% { transform: scale(0.98); }
+  30% { transform: scale(1.1); }
+}
+.wm-rise .wm-icon { transform-origin: bottom; animation: wm-rise 1.8s ease-in-out infinite; }
+@keyframes wm-rise {
+  0%, 100% { transform: scaleY(0.82); }
+  50% { transform: scaleY(1.06); }
+}
+.wm-swing .wm-icon { transform-origin: 50% 0; animation: wm-swing 3.2s ease-in-out infinite; }
+@keyframes wm-swing {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(10deg); }
+}
+.wm-shine .wm-icon { animation: wm-shine 3s ease-in-out infinite; }
+@keyframes wm-shine {
+  0%, 100% { transform: rotate(-4deg) scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: rotate(4deg) scale(1.05); filter: drop-shadow(0 0 10px currentColor); }
+}
+.wm-sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0) rotate(0); opacity: 0; }
+  50% { transform: scale(1.6) rotate(90deg); opacity: 1; }
+}
+.wm-ring {
+  position: absolute;
+  inset: 12%;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  animation: wm-ring 2.6s ease-out infinite;
+}
+@keyframes wm-ring {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(1.6); opacity: 0; }
+}
+
+/* A light band that sweeps across a container every few seconds. */
+.sweep { position: relative; isolation: isolate; overflow: hidden; }
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--sweep, #ffffff) 16%, transparent) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: hero-shimmer 6s ease-in-out infinite;
+}
+
+/* Leaderboard podium stage lights. */
+.stage-beam {
+  position: absolute;
+  top: -10%;
+  width: 90px;
+  height: 130%;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgb(194 162 97 / 0.28), transparent 75%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  animation: stage-beam 6s ease-in-out infinite;
+}
+@keyframes stage-beam {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+
+/* Splash (components/splash-screen.tsx). */
+[data-splash-seen] .app-splash { display: none; }
+.splash-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
+  z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgb(155 92 255 / 0.14) 0deg 8deg, transparent 8deg 22deg, rgb(255 138 61 / 0.1) 22deg 30deg, transparent 30deg 45deg);
+  mask-image: radial-gradient(circle, #000 5%, transparent 45%);
+  animation: spin-slow 30s linear infinite;
+}
+.splash-logo {
+  box-shadow: 0 0 60px 6px rgb(155 92 255 / 0.4), 0 0 120px 20px rgb(255 138 61 / 0.15);
+  animation: splash-glow 2.4s ease-in-out infinite;
+}
+@keyframes splash-glow {
+  50% { box-shadow: 0 0 80px 12px rgb(155 92 255 / 0.55), 0 0 140px 30px rgb(255 138 61 / 0.25); }
+}
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 2.4rem;
+  border: 2px solid var(--ring, #9b5cff);
+  animation: splash-ring 2.2s ease-out infinite;
+}
+@keyframes splash-ring {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.splash-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: #fff;
+  animation: spin-slow 10s linear infinite;
+}
+.splash-orbit .wm-sparkle { left: -4px; top: -4px; }
+
+/* Time-of-day sky (components/time-of-day-card.tsx). The sky is a size
+   container so clouds and birds cross its full width at any size. */
+.sky { container-type: inline-size; }
+.sky-sun {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff7d6 0 35%, #ffd66b 60%, #ffb347 100%);
+  box-shadow: 0 0 40px 12px rgb(255 214 107 / 0.55), 0 0 90px 30px rgb(255 179 71 / 0.25);
+}
+.sky-sun-morning { right: 16%; bottom: 18%; animation: sun-rise 9s ease-in-out infinite; }
+.sky-sun-afternoon { right: 10%; top: 14%; animation: sun-pulse 4s ease-in-out infinite; }
+.sky-sun-evening {
+  right: 22%;
+  bottom: 4%;
+  width: 96px;
+  height: 96px;
+  background: radial-gradient(circle, #ffe0b0 0 30%, #ff9a55 65%, #e8584f 100%);
+  box-shadow: 0 0 50px 16px rgb(255 120 80 / 0.5), 0 0 110px 40px rgb(232 88 79 / 0.25);
+  animation: sun-set 10s ease-in-out infinite;
+}
+@keyframes sun-rise { 0%, 100% { transform: translateY(14px); } 50% { transform: translateY(-4px); } }
+@keyframes sun-set { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(12px); } }
+@keyframes sun-pulse { 50% { transform: scale(1.08); box-shadow: 0 0 55px 18px rgb(255 214 107 / 0.65), 0 0 120px 40px rgb(255 179 71 / 0.3); } }
+.sky-rays {
+  position: absolute;
+  inset: -60%;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(rgb(255 240 190 / 0.35) 0deg 6deg, transparent 6deg 24deg);
+  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: spin-slow 24s linear infinite;
+}
+.sky-cloud {
+  position: absolute;
+  left: 0;
+  width: 110px;
+  height: 30px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: 22px -14px 0 4px rgb(255 255 255 / 0.85), 52px -6px 0 2px rgb(255 255 255 / 0.85);
+  filter: blur(0.5px);
+  opacity: 0.8;
+  animation: cloud-drift 50s linear infinite;
+}
+.sky-cloud-sm { transform: scale(0.6); opacity: 0.6; }
+@keyframes cloud-drift {
+  from { translate: -160px 0; }
+  to { translate: calc(100cqw + 160px) 0; }
+}
+.sky-bird {
+  position: absolute;
+  left: 0;
+  animation: bird-fly 14s linear infinite, bird-flap 0.5s ease-in-out infinite alternate;
+}
+@keyframes bird-fly {
+  from { translate: -40px 0; }
+  to { translate: calc(100cqw + 40px) -30px; }
+}
+@keyframes bird-flap { to { transform: scaleY(0.4); } }
+.sky-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.7);
+  animation: speck 3s ease-in-out infinite;
+}
+.sky-moon {
+  position: absolute;
+  right: 14%;
+  top: 16%;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  box-shadow: 14px -8px 0 0 #fdf1c7;
+  filter: drop-shadow(0 0 18px rgb(253 241 199 / 0.6));
+  animation: moon-glow 5s ease-in-out infinite;
+}
+@keyframes moon-glow { 50% { filter: drop-shadow(0 0 30px rgb(253 241 199 / 0.85)); } }
+.sky-shooting {
+  position: absolute;
+  top: 12%;
+  left: 20%;
+  width: 90px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  transform: rotate(-20deg);
+  animation: shooting 9s ease-in infinite;
+}
+@keyframes shooting {
+  0%, 80% { opacity: 0; translate: 0 0; }
+  82% { opacity: 1; }
+  92% { opacity: 0; translate: 260px 90px; }
+  100% { opacity: 0; }
+}
+
+/* Screen backdrop: soft aurora blobs and twinkling specks. */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  animation: aurora 26s ease-in-out infinite;
+}
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(6vw, 4vh) scale(1.15); }
+  66% { transform: translate(-4vw, 6vh) scale(0.9); }
+}
+.speck {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: speck 4s ease-in-out infinite;
+}
+@keyframes speck {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 0.7; transform: scale(1.4); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bar { animation: none; transform: scaleY(0.6); }
+  .music-backdrop * { animation: none !important; }
+  .note-float { opacity: 0.12; transform: translateY(calc(-30dvh - var(--dx, 0) * 2)); }
+  .grow-up { animation: none; }
+  .card-eq > span, .icon-tile, .card-ripple, .hero-anim, .hero-anim * { animation: none !important; }
+  .wm *, .sweep::after, .aurora-blob, .speck, .stage-beam { animation: none !important; }
+  .splash-rays, .splash-logo, .splash-ring, .splash-orbit, .splash-orbit * { animation: none !important; }
   * { transition-duration: 0ms !important; }
 }

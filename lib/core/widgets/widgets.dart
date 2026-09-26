@@ -1,4 +1,5 @@
 export 'animated_auth_background.dart';
+export 'animated_watermark.dart';
 export 'app_bottom_nav.dart';
 export 'app_bottom_sheet.dart';
 export 'app_button.dart';
@@ -9,9 +10,12 @@ export 'app_error_state.dart';
 export 'app_loader.dart';
 export 'app_text_field.dart';
 export 'equalizer_bars.dart';
+export 'music_background.dart';
 export 'glass_container.dart';
+export 'light_sweep.dart';
 export 'player_bar.dart';
 export 'pressable_scale.dart';
 export 'quiz_type_card.dart';
 export 'shimmer_placeholder.dart';
 export 'song_option_tile.dart';
+export 'vinyl_stage.dart';

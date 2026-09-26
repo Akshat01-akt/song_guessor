@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoadingOverlay } from "@/components/ui/dialog";
@@ -14,8 +14,15 @@ export const useHistory = () => useQuery({ queryKey: ["history"], queryFn: userA
 export const usePacks = () => useQuery({ queryKey: ["packs"], queryFn: quizApi.packs });
 export const useDaily = () => useQuery({ queryKey: ["daily"], queryFn: dailyApi.status });
 export const useDailyLeaderboard = () => useQuery({ queryKey: ["daily", "leaderboard"], queryFn: dailyApi.leaderboard });
+// Keeps the old board on screen while a new filter loads, and polls so ranks
+// move while the page is open.
 export const useLeaderboard = (period: LeaderboardPeriod, mode: LeaderboardMode) =>
-  useQuery({ queryKey: ["leaderboard", period, mode], queryFn: () => leaderboardApi.get(period, mode) });
+  useQuery({
+    queryKey: ["leaderboard", period, mode],
+    queryFn: () => leaderboardApi.get(period, mode),
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+  });
 
 /** Everything a finished quiz can change — same set the app invalidates. */
 export const QUIZ_RESULT_KEYS = [["stats"], ["history"], ["leaderboard"], ["packs"], ["daily"]];

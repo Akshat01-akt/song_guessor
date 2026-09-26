@@ -86,6 +86,13 @@ export function QuizGameplay({ engine, state }: { engine: QuizEngine; state: Qui
         ))}
       </div>
 
+      {/* Touch screens have no keyboard to hint at. */}
+      <p className="mt-4 hidden text-center text-xs text-muted [@media(hover:hover)]:block">
+        Press <kbd className="rounded border border-line bg-surface px-1.5 font-sans">1</kbd>–
+        <kbd className="rounded border border-line bg-surface px-1.5 font-sans">{question.options.length}</kbd> to answer ·{" "}
+        <kbd className="rounded border border-line bg-surface px-1.5 font-sans">Space</kbd> to play/pause
+      </p>
+
       <AnimatePresence>
         {state.timedOut && state.lastResult ? (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-4 text-center text-sm text-muted">

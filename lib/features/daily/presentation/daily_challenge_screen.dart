@@ -50,76 +50,79 @@ class DailyChallengeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Daily Challenge')),
-      body: SafeArea(
-        child: challenge.when(
-          loading: () => AppLoader.fullScreen(message: "Loading today's challenge..."),
-          error: (e, _) => AppErrorState(
-            message: mapErrorToMessage(e),
-            onRetry: () => ref.invalidate(dailyChallengeProvider),
-          ),
-          data: (daily) => RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () => _refresh(ref).catchError((_) {}),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.pageHorizontal,
-                AppSpacing.md,
-                AppSpacing.pageHorizontal,
-                AppSpacing.xxl,
-              ),
-              children: [
-                _ChallengeHeader(daily: daily).animate().fadeIn(duration: 300.ms).slideY(begin: 0.08, end: 0),
-                const SizedBox(height: AppSpacing.lg),
-                _StreakBanner(daily: daily).animate().fadeIn(delay: 80.ms, duration: 300.ms),
-                const SizedBox(height: AppSpacing.lg),
-                switch (daily.status) {
-                  DailyChallengeStatus.available => AppButton(
-                    label: 'Play today\'s challenge',
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: () => _play(context, ref),
-                  ),
-                  DailyChallengeStatus.inProgress => const _InfoCard(
-                    icon: Icons.hourglass_bottom_rounded,
-                    message: "You started today's challenge but didn't finish it, so today's attempt is used. "
-                        'A new challenge starts at the reset.',
-                  ),
-                  DailyChallengeStatus.completed => _ResultCard(daily: daily),
-                }.animate().fadeIn(delay: 140.ms, duration: 300.ms),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  "TODAY'S LEADERBOARD",
-                  style: AppTypography.label.copyWith(color: context.colors.textSecondary, letterSpacing: 1.1),
+      body: MusicBackground(
+        variant: MusicBackdrop.play,
+        child: SafeArea(
+          child: challenge.when(
+            loading: () => AppLoader.fullScreen(message: "Loading today's challenge..."),
+            error: (e, _) => AppErrorState(
+              message: mapErrorToMessage(e),
+              onRetry: () => ref.invalidate(dailyChallengeProvider),
+            ),
+            data: (daily) => RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: () => _refresh(ref).catchError((_) {}),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.md,
+                  AppSpacing.pageHorizontal,
+                  AppSpacing.xxl,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                board.when(
-                  loading: () => Column(
-                    children: [
-                      for (var i = 0; i < 3; i++) ...[
-                        if (i > 0) const SizedBox(height: AppSpacing.sm),
-                        const ShimmerPlaceholder(height: 56),
+                children: [
+                  _ChallengeHeader(daily: daily).animate().fadeIn(duration: 300.ms).slideY(begin: 0.08, end: 0),
+                  const SizedBox(height: AppSpacing.lg),
+                  _StreakBanner(daily: daily).animate().fadeIn(delay: 80.ms, duration: 300.ms),
+                  const SizedBox(height: AppSpacing.lg),
+                  switch (daily.status) {
+                    DailyChallengeStatus.available => AppButton(
+                      label: 'Play today\'s challenge',
+                      icon: Icons.play_arrow_rounded,
+                      onPressed: () => _play(context, ref),
+                    ),
+                    DailyChallengeStatus.inProgress => const _InfoCard(
+                      icon: Icons.hourglass_bottom_rounded,
+                      message: "You started today's challenge but didn't finish it, so today's attempt is used. "
+                          'A new challenge starts at the reset.',
+                    ),
+                    DailyChallengeStatus.completed => _ResultCard(daily: daily),
+                  }.animate().fadeIn(delay: 140.ms, duration: 300.ms),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    "TODAY'S LEADERBOARD",
+                    style: AppTypography.label.copyWith(color: context.colors.textSecondary, letterSpacing: 1.1),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  board.when(
+                    loading: () => Column(
+                      children: [
+                        for (var i = 0; i < 3; i++) ...[
+                          if (i > 0) const SizedBox(height: AppSpacing.sm),
+                          const ShimmerPlaceholder(height: 56),
+                        ],
                       ],
-                    ],
-                  ),
-                  error: (e, _) => _InfoCard(icon: Icons.error_outline, message: mapErrorToMessage(e)),
-                  data: (page) => page.entries.isEmpty
-                      ? const _InfoCard(
-                          icon: Icons.emoji_events_outlined,
-                          message: "Nobody has finished today's challenge yet — be the first.",
-                        )
-                      : Column(
-                          children: [
-                            for (final (i, entry) in page.entries.indexed) ...[
-                              if (i > 0) const SizedBox(height: AppSpacing.sm),
-                              LeaderboardEntryRow(entry: entry, isMe: entry.userId == myId)
-                                  .animate()
-                                  .fadeIn(delay: (180 + i * 40).ms, duration: 250.ms)
-                                  .slideX(begin: 0.05, end: 0),
+                    ),
+                    error: (e, _) => _InfoCard(icon: Icons.error_outline, message: mapErrorToMessage(e)),
+                    data: (page) => page.entries.isEmpty
+                        ? const _InfoCard(
+                            icon: Icons.emoji_events_outlined,
+                            message: "Nobody has finished today's challenge yet — be the first.",
+                          )
+                        : Column(
+                            children: [
+                              for (final (i, entry) in page.entries.indexed) ...[
+                                if (i > 0) const SizedBox(height: AppSpacing.sm),
+                                LeaderboardEntryRow(entry: entry, isMe: entry.userId == myId)
+                                    .animate()
+                                    .fadeIn(delay: (180 + i * 40).ms, duration: 250.ms)
+                                    .slideX(begin: 0.05, end: 0),
+                              ],
                             ],
-                          ],
-                        ),
-                ),
-              ],
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

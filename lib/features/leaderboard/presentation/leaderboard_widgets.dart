@@ -10,7 +10,7 @@ import 'tier_badge.dart';
 Color pointsColor(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? AppColors.scoreGold
-    : const Color(0xFFB7791F);
+    : const Color(0xFF9A7A3A);
 
 /// One ranked player, highlighted when it's the viewer.
 class LeaderboardEntryRow extends StatelessWidget {

@@ -63,9 +63,15 @@ export function QuizResults({ quiz, state }: { quiz: Quiz; state: QuizState }) {
       </Stagger>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="mt-10 flex w-full flex-col gap-3 sm:flex-row">
-        <Button full onClick={() => router.push("/play")}>
-          New quiz
-        </Button>
+        {quiz.source_type === "daily" ? (
+          <Button full onClick={() => router.push("/daily")}>
+            Today&apos;s leaderboard
+          </Button>
+        ) : (
+          <Button full onClick={() => router.push("/play")}>
+            New quiz
+          </Button>
+        )}
         <Button full variant="secondary" onClick={() => router.push("/")}>
           Back to home
         </Button>

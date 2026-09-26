@@ -13,6 +13,7 @@ import '../../daily/domain/models/daily_challenge.dart';
 import '../../profile/data/profile_api.dart';
 import '../../quiz/data/quiz_repository.dart';
 import '../../quiz/domain/models/quiz_models.dart';
+import 'time_of_day_header.dart';
 
 /// Real content for the Home tab: greeting + day streak, Quick Play, the
 /// source-based quiz modes and the Daily Challenge.
@@ -82,8 +83,9 @@ class HomeTab extends ConsumerWidget {
           AppSpacing.xxl,
         ),
         children: [
-          _WelcomeHeader(
+          TimeOfDayHeader(
             username: username,
+            below: const _StreakBadge(),
           ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0),
           const SizedBox(height: AppSpacing.xl),
 
@@ -152,63 +154,6 @@ class HomeTab extends ConsumerWidget {
   }
 }
 
-/// Top-of-screen greeting banner — a gradient container with a decorative
-/// watermark icon, grouping the greeting and streak into one visual anchor
-/// instead of loose text on the background.
-class _WelcomeHeader extends StatelessWidget {
-  const _WelcomeHeader({required this.username});
-
-  final String username;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.lgRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              AppColors.primary.withValues(alpha: 0.16),
-              context.colors.surface,
-            ),
-            Color.alphaBlend(
-              AppColors.secondary.withValues(alpha: 0.10),
-              context.colors.surface,
-            ),
-          ],
-        ),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
-      ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -18,
-            top: -18,
-            child: Icon(
-              Icons.music_note_rounded,
-              size: 110,
-              color: AppColors.primary.withValues(alpha: 0.08),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Hey, $username', style: AppTypography.headline),
-              const SizedBox(height: AppSpacing.xs),
-              _StreakBadge(),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Small uppercase label used above each home-screen section.
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
@@ -253,8 +198,8 @@ class _StreakBadge extends ConsumerWidget {
               .animate(onPlay: (c) => c.repeat(reverse: true))
               .scaleXY(
                 begin: 1,
-                end: 1.18,
-                duration: 700.ms,
+                end: 1.1,
+                duration: 900.ms,
                 curve: Curves.easeInOut,
               ),
           const SizedBox(width: 4),
@@ -268,8 +213,9 @@ class _StreakBadge extends ConsumerWidget {
   }
 }
 
-/// Bigger, gradient-backed entry point for the fastest way into a quiz —
-/// visually distinct from the QuizTypeCard list below it.
+/// Bigger, gradient-backed entry point for the fastest way into a quiz: the
+/// shared record-player stage behind it and sonar rings with rising notes
+/// around the Play pill — the website's QuickPlayHero, in Flutter.
 class _QuickPlayHero extends StatelessWidget {
   const _QuickPlayHero({required this.onTap});
 
@@ -290,7 +236,7 @@ class _QuickPlayHero extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.35),
+              color: AppColors.primary.withValues(alpha: 0.16),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -298,17 +244,9 @@ class _QuickPlayHero extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            Positioned(
-              right: -30,
-              top: -30,
-              child: Icon(
-                Icons.album_rounded,
-                size: 150,
-                color: Colors.black.withValues(alpha: 0.08),
-              ),
-            ),
+            const Positioned.fill(child: VinylStage()),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, 120, AppSpacing.lg + 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -335,31 +273,19 @@ class _QuickPlayHero extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.sm,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: AppRadius.fullRadius,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.play_arrow_rounded,
-                          color: AppColors.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Text(
-                          'Play now',
-                          style: AppTypography.label.copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ],
+                  SonarNotes(
+                    color: Colors.black,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                      decoration: BoxDecoration(color: Colors.black, borderRadius: AppRadius.fullRadius),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 20),
+                          const SizedBox(width: AppSpacing.xs),
+                          Text('Play now', style: AppTypography.label.copyWith(color: AppColors.primary)),
+                        ],
+                      ),
                     ),
                   ),
                 ],

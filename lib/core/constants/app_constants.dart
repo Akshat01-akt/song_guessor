@@ -1,5 +1,5 @@
 abstract final class AppConstants {
-  static const String appName = 'SongGuessor';
+  static const String appName = 'Songzy';
 
   static const Duration networkTimeout = Duration(seconds: 15);
   static const Duration defaultClipDuration = Duration(seconds: 15);

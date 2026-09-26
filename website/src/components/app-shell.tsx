@@ -5,7 +5,9 @@ import { Gamepad2, House, Trophy, User } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useDaily } from "@/lib/queries";
 import { Brand } from "./brand";
+import { MusicBackdrop, type BackdropVariant } from "./music-backdrop";
 
 const NAV = [
   { href: "/", label: "Home", icon: House },
@@ -14,14 +16,30 @@ const NAV = [
   { href: "/profile", label: "Profile", icon: User },
 ];
 
-const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+// The daily challenge is opened from Home, so Home stays highlighted there.
+const isActive = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" || pathname.startsWith("/daily") : pathname.startsWith(href);
+
+function backdropFor(pathname: string): BackdropVariant {
+  if (pathname.startsWith("/leaderboard")) return "ranks";
+  if (pathname.startsWith("/profile")) return "profile";
+  if (pathname === "/") return "home";
+  return "play";
+}
 
 /** Sidebar on desktop, bottom tab bar on small screens — like the app's HomeShell. */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  // A dot on Home while today's challenge is still unplayed.
+  const dailyDue = useDaily().data?.status === "available";
+  const dot = (href: string) =>
+    href === "/" && dailyDue ? (
+      <span aria-label="Daily challenge available" className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-accent ring-2 ring-bg" />
+    ) : null;
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
+    <div className="isolate min-h-dvh md:grid md:grid-cols-[240px_1fr]">
+      <MusicBackdrop variant={backdropFor(pathname)} />
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-5 py-7 md:flex">
         <Link href="/" className="px-2">
           <Brand />
@@ -45,7 +63,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     transition={{ type: "spring", stiffness: 420, damping: 36 }}
                   />
                 ) : null}
-                <Icon className={clsx("relative size-[18px]", active && "text-primary")} />
+                <span className="relative">
+                  <Icon className={clsx("size-[18px]", active && "text-primary")} />
+                  {dot(href)}
+                </span>
                 <span className="relative font-medium">{label}</span>
               </Link>
             );
@@ -53,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
 
-      <main className="px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
+      <main className="min-w-0 px-4 pb-28 pt-8 md:px-10 md:pb-16 md:pt-12">
         {/* Enter-only transition: App Router swaps children before an exit could finish. */}
         <motion.div
           key={pathname}
@@ -78,7 +99,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {active ? (
                 <motion.span layoutId="tab-active" className="absolute inset-0 rounded-xl bg-surface-2" transition={{ type: "spring", stiffness: 420, damping: 36 }} />
               ) : null}
-              <Icon className="relative size-5" />
+              <span className="relative">
+                <Icon className="size-5" />
+                {dot(href)}
+              </span>
               <span className="relative font-medium">{label}</span>
             </Link>
           );

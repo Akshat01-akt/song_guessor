@@ -49,7 +49,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <TriangleAlert className="size-5 shrink-0 text-danger" />
       <span className="flex-1 text-muted">{message}</span>
       {onRetry ? (
-        <Button variant="ghost" className="h-9" onClick={onRetry}>
+        <Button variant="ghost" size="sm" onClick={onRetry}>
           Retry
         </Button>
       ) : null}
@@ -106,5 +106,27 @@ export function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+const AVATAR_COLORS = ["#7d9a86", "#a38bad", "#7e93ad", "#c2a261", "#79a3a0", "#c27f64", "#b87c83"];
+
+/** Initial on a colour picked from the username, so each player keeps the same one. */
+export function Avatar({ username, size = 40, ring }: { username: string; size?: number; ring?: string }) {
+  const hash = [...username].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const color = AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full font-semibold text-white"
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.4,
+        background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 60%, #1e1f22))`,
+        boxShadow: ring ? `0 0 0 3px var(--bg), 0 0 0 5px ${ring}` : undefined,
+      }}
+    >
+      {username.slice(0, 1).toUpperCase() || "?"}
+    </span>
   );
 }

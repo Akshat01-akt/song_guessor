@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -265,27 +267,108 @@ class _Podium extends StatelessWidget {
   final List<LeaderboardEntry> entries;
   final String? myId;
 
-  static const _medalColors = [AppColors.scoreGold, Color(0xFFB8C2CC), Color(0xFFCD8A4E)];
+  static const _medalColors = [AppColors.scoreGold, Color(0xFF9EA5AB), Color(0xFFB08868)];
   static const _pedestalHeights = [96.0, 68.0, 52.0];
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+    return Stack(
       children: [
-        for (final i in const [1, 0, 2])
-          Expanded(
-            child: _PodiumSpot(
-              place: i + 1,
-              entry: i < entries.length ? entries[i] : null,
-              color: _medalColors[i],
-              pedestalHeight: _pedestalHeights[i],
-              isMe: i < entries.length && entries[i].userId == myId,
-            ),
-          ),
+        const Positioned.fill(child: _StageLights()),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final i in const [1, 0, 2])
+              Expanded(
+                child: _PodiumSpot(
+                  place: i + 1,
+                  entry: i < entries.length ? entries[i] : null,
+                  color: _medalColors[i],
+                  pedestalHeight: _pedestalHeights[i],
+                  isMe: i < entries.length && entries[i].userId == myId,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Two gold stage lights sweeping back and forth over the podium (the
+/// website's `.stage-beam`).
+class _StageLights extends StatefulWidget {
+  const _StageLights();
+
+  @override
+  State<_StageLights> createState() => _StageLightsState();
+}
+
+class _StageLightsState extends State<_StageLights> with SingleTickerProviderStateMixin {
+  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _loop.stop();
+    } else if (!_loop.isAnimating) {
+      _loop.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _loop,
+          builder: (context, _) => CustomPaint(painter: _StageLightsPainter(t: _loop.value)),
+        ),
+      ),
+    );
+  }
+}
+
+class _StageLightsPainter extends CustomPainter {
+  _StageLightsPainter({required this.t});
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final swing = sin(t * pi * 2) * 0.32;
+    for (final (x, angle) in [(size.width * 0.2, swing), (size.width * 0.8, -swing)]) {
+      canvas.save();
+      canvas.translate(x, -10);
+      canvas.rotate(angle);
+      final beam = Path()
+        ..moveTo(-8, 0)
+        ..lineTo(8, 0)
+        ..lineTo(size.width * 0.16, size.height * 1.1)
+        ..lineTo(-size.width * 0.16, size.height * 1.1)
+        ..close();
+      canvas.drawPath(
+        beam,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.scoreGold.withValues(alpha: 0.22), AppColors.scoreGold.withValues(alpha: 0)],
+          ).createShader(Rect.fromLTWH(-size.width * 0.16, 0, size.width * 0.32, size.height * 1.1)),
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StageLightsPainter old) => old.t != t;
 }
 
 class _PodiumSpot extends StatelessWidget {
@@ -314,7 +397,8 @@ class _PodiumSpot extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       child: Column(
         children: [
-          if (isFirst) const Icon(Icons.emoji_events_rounded, color: AppColors.scoreGold, size: 28),
+          if (isFirst)
+            const AnimatedWatermark(icon: Icons.emoji_events_rounded, color: AppColors.scoreGold, size: 30, opacity: 1),
           if (entry == null) ...[
             Container(
               height: avatarSize,
@@ -390,49 +474,64 @@ class _MyStandingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final rank = page.myRank;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal, vertical: AppSpacing.md),
+      clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color: context.colors.surfaceElevated,
         border: Border(top: BorderSide(color: AppColors.primary.withValues(alpha: 0.25))),
       ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.16),
-              borderRadius: AppRadius.mdRadius,
+      child: LightSweep(
+        color: AppColors.primary,
+        child: Stack(
+          children: [
+            const Positioned(
+              right: 90,
+              top: -14,
+              child: AnimatedWatermark(icon: Icons.emoji_events_rounded, color: AppColors.primary, size: 80, opacity: 0.08),
             ),
-            child: Text(
-              rank == null ? '—' : '#$rank',
-              style: AppTypography.title.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal, vertical: AppSpacing.md),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.16),
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    child: Text(
+                      rank == null ? '—' : '#$rank',
+                      style: AppTypography.title.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Your rank', style: AppTypography.label),
+                        Text(
+                          rank == null
+                              ? 'Play a quiz to get ranked here'
+                              // "Top 67%" / "Top 100%" is more deflating than useful —
+                              // only brag about the percentile in the top half.
+                              : '${rank * 2 <= page.totalPlayers ? 'Top ${_topPercent(rank, page.totalPlayers)} · ' : ''}'
+                                    'of ${page.totalPlayers} ${page.totalPlayers == 1 ? 'player' : 'players'}',
+                          style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TierBadge(tier: page.myTier),
+                  const SizedBox(width: AppSpacing.md),
+                  Text(
+                    Formatters.score(page.myPoints),
+                    style: AppTypography.title.copyWith(color: pointsColor(context), fontWeight: FontWeight.w800),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Your rank', style: AppTypography.label),
-                Text(
-                  rank == null
-                      ? 'Play a quiz to get ranked here'
-                      // "Top 67%" / "Top 100%" is more deflating than useful —
-                      // only brag about the percentile in the top half.
-                      : '${rank * 2 <= page.totalPlayers ? 'Top ${_topPercent(rank, page.totalPlayers)} · ' : ''}'
-                            'of ${page.totalPlayers} ${page.totalPlayers == 1 ? 'player' : 'players'}',
-                  style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          TierBadge(tier: page.myTier),
-          const SizedBox(width: AppSpacing.md),
-          Text(
-            Formatters.score(page.myPoints),
-            style: AppTypography.title.copyWith(color: pointsColor(context), fontWeight: FontWeight.w800),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

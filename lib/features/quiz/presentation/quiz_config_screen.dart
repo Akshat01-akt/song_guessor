@@ -163,60 +163,63 @@ class _QuizConfigScreenState extends ConsumerState<QuizConfigScreen> {
         : (title: widget.gameMode.displayName, subtitle: widget.gameMode.tagline);
     return Scaffold(
       appBar: AppBar(title: Text(meta.title)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.pageHorizontal,
-            AppSpacing.md,
-            AppSpacing.pageHorizontal,
-            AppSpacing.xxl,
-          ),
-          children: [
-            Text(
-              meta.subtitle,
-              style: AppTypography.bodyMedium,
-            ).animate().fadeIn(duration: 250.ms),
-            const SizedBox(height: AppSpacing.xl),
-            Text('Song source', style: AppTypography.title),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: [
-                for (final source in _sources)
-                  ChoiceChip(
-                    avatar: Icon(source.icon, size: 16, color: source == _source ? Colors.black : source.color),
-                    label: Text(source == QuizSourceType.random ? 'Random' : source.displayName.split(' ').first),
-                    selected: source == _source,
-                    showCheckmark: false,
-                    selectedColor: source.color,
-                    labelStyle: AppTypography.label.copyWith(color: source == _source ? Colors.black : null),
-                    onSelected: (_) => _selectSource(source),
-                  ),
-              ],
+      body: MusicBackground(
+        variant: MusicBackdrop.play,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.pageHorizontal,
+              AppSpacing.md,
+              AppSpacing.pageHorizontal,
+              AppSpacing.xxl,
             ),
-            const SizedBox(height: AppSpacing.lg),
-            _buildModeSection().animate().fadeIn(delay: 60.ms, duration: 250.ms),
-            const SizedBox(height: AppSpacing.xl),
-            Text('Difficulty', style: AppTypography.title),
-            const SizedBox(height: AppSpacing.sm),
-            _DifficultySelector(
-              value: _difficulty,
-              onChanged: (d) => setState(() => _difficulty = d),
-            ),
-            // Streak/lives run until the player is out — no count to pick.
-            if (!widget.gameMode.isEndless) ...[
+            children: [
+              Text(
+                meta.subtitle,
+                style: AppTypography.bodyMedium,
+              ).animate().fadeIn(duration: 250.ms),
               const SizedBox(height: AppSpacing.xl),
-              Text('Questions', style: AppTypography.title),
+              Text('Song source', style: AppTypography.title),
               const SizedBox(height: AppSpacing.sm),
-              _QuestionCountStepper(
-                value: _questionCount,
-                onChanged: (v) => setState(() => _questionCount = v),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final source in _sources)
+                    ChoiceChip(
+                      avatar: Icon(source.icon, size: 16, color: source == _source ? Colors.black : source.color),
+                      label: Text(source == QuizSourceType.random ? 'Random' : source.displayName.split(' ').first),
+                      selected: source == _source,
+                      showCheckmark: false,
+                      selectedColor: source.color,
+                      labelStyle: AppTypography.label.copyWith(color: source == _source ? Colors.black : null),
+                      onSelected: (_) => _selectSource(source),
+                    ),
+                ],
               ),
+              const SizedBox(height: AppSpacing.lg),
+              _buildModeSection().animate().fadeIn(delay: 60.ms, duration: 250.ms),
+              const SizedBox(height: AppSpacing.xl),
+              Text('Difficulty', style: AppTypography.title),
+              const SizedBox(height: AppSpacing.sm),
+              _DifficultySelector(
+                value: _difficulty,
+                onChanged: (d) => setState(() => _difficulty = d),
+              ),
+              // Streak/lives run until the player is out — no count to pick.
+              if (!widget.gameMode.isEndless) ...[
+                const SizedBox(height: AppSpacing.xl),
+                Text('Questions', style: AppTypography.title),
+                const SizedBox(height: AppSpacing.sm),
+                _QuestionCountStepper(
+                  value: _questionCount,
+                  onChanged: (v) => setState(() => _questionCount = v),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.xxl),
+              AppButton(label: 'Start quiz', isLoading: _isStarting, onPressed: _canStart ? _start : null),
             ],
-            const SizedBox(height: AppSpacing.xxl),
-            AppButton(label: 'Start quiz', isLoading: _isStarting, onPressed: _canStart ? _start : null),
-          ],
+          ),
         ),
       ),
     );
@@ -296,7 +299,7 @@ class _RandomModeCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: AppColors.primary.withValues(alpha: 0.16),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -605,7 +608,7 @@ class _DifficultyChip extends StatelessWidget {
           borderRadius: AppRadius.mdRadius,
           border: Border.all(color: selected ? AppColors.primary : colors.divider, width: 1.5),
           boxShadow: selected
-              ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 10)]
+              ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.16), blurRadius: 10)]
               : null,
         ),
         child: Column(

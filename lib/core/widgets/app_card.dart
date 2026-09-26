@@ -23,11 +23,27 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Material(
-      color: color ?? context.colors.surface,
-      borderRadius: AppRadius.lgRadius,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: padding, child: child),
+    final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final card = DecoratedBox(
+      // Hairline border + a very soft shadow: depth without heavy elevation.
+      decoration: BoxDecoration(
+        borderRadius: AppRadius.lgRadius,
+        border: Border.all(color: colors.divider),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: color ?? colors.surface,
+        borderRadius: AppRadius.lgRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
+      ),
     );
     return onTap == null ? card : PressableScale(onTap: onTap, child: card);
   }

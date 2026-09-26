@@ -147,68 +147,94 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final joined = user.createdAt.toLocal();
+    // Styled like Home's Quick Play card: record-player stage behind, sonar
+    // rings and rising notes around the avatar.
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: AppRadius.xlRadius,
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(AppColors.primary.withValues(alpha: 0.18), context.colors.surface),
-            Color.alphaBlend(AppColors.secondary.withValues(alpha: 0.12), context.colors.surface),
-          ],
+          colors: [Color(0xFF8A6F9A), Color(0xFF5E7D6A)],
         ),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        boxShadow: [
+          BoxShadow(color: AppColors.secondary.withValues(alpha: 0.2), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Container(
-            height: 64,
-            width: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.primary, AppColors.secondary],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.35),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Text(
-              user.username.isEmpty ? '?' : user.username[0].toUpperCase(),
-              style: AppTypography.headline.copyWith(color: Colors.black, fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          const Positioned.fill(child: VinylStage(labelColor: AppColors.scoreGold, barColor: Colors.white)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, 110, AppSpacing.xl),
+            child: Row(
               children: [
-                Text(
-                  user.username,
-                  style: AppTypography.title.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                SonarNotes(
+                  color: Colors.white,
+                  circle: true,
+                  child: Container(
+                    height: 64,
+                    width: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppColors.scoreGold, AppColors.streakFlame],
+                      ),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.7), width: 2),
+                    ),
+                    child: Text(
+                      user.username.isEmpty ? '?' : user.username[0].toUpperCase(),
+                      style: AppTypography.headline.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  user.email,
-                  style: AppTypography.bodyMedium.copyWith(color: context.colors.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Member since ${_months[joined.month - 1]} ${joined.year}',
-                  style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: AppRadius.fullRadius,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const EqualizerBars(color: Colors.white, barCount: 3, height: 12),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Now playing',
+                              style: AppTypography.caption.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        user.username,
+                        style: AppTypography.title.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        user.email,
+                        style: AppTypography.bodyMedium.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Member since ${_months[joined.month - 1]} ${joined.year}',
+                        style: AppTypography.caption.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -249,80 +275,96 @@ class _RankCard extends StatelessWidget {
         : ((stats.totalScore - tier.minPoints) / (next - tier.minPoints)).clamp(0.0, 1.0);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: AppRadius.xlRadius,
         color: Color.alphaBlend(color.withValues(alpha: 0.10), context.colors.surface),
         border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                height: 52,
-                width: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.2)),
-                child: Icon(tier.name.icon, color: color, size: 30),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${tier.name.label} tier',
-                      style: AppTypography.title.copyWith(color: color, fontWeight: FontWeight.w800),
-                    ),
-                    Text(
-                      '${Formatters.score(stats.totalScore)} points earned',
-                      style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+      child: LightSweep(
+        color: color,
+        strength: 0.16,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -30,
+              bottom: -40,
+              child: AnimatedWatermark(icon: tier.name.icon, color: color, size: 140, opacity: 0.1),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    stats.globalRank == null ? '—' : '#${stats.globalRank}',
-                    style: AppTypography.title.copyWith(fontWeight: FontWeight.w800),
+                  Row(
+                    children: [
+                      Container(
+                        height: 52,
+                        width: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.2)),
+                        child: Icon(tier.name.icon, color: color, size: 30),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${tier.name.label} tier',
+                              style: AppTypography.title.copyWith(color: color, fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              '${Formatters.score(stats.totalScore)} points earned',
+                              style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            stats.globalRank == null ? '—' : '#${stats.globalRank}',
+                            style: AppTypography.title.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          Text('Global', style: AppTypography.caption.copyWith(color: context.colors.textSecondary)),
+                        ],
+                      ),
+                    ],
                   ),
-                  Text('Global', style: AppTypography.caption.copyWith(color: context.colors.textSecondary)),
+                  const SizedBox(height: AppSpacing.md),
+                  ClipRRect(
+                    borderRadius: AppRadius.fullRadius,
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      color: color,
+                      backgroundColor: color.withValues(alpha: 0.15),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          next == null
+                              ? 'Top tier reached'
+                              : '${Formatters.score(next - stats.totalScore)} to ${tier.nextName!.label}',
+                          style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                        ),
+                      ),
+                      Text(
+                        '+${Formatters.score(stats.weeklyPoints)} this week',
+                        style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          ClipRRect(
-            borderRadius: AppRadius.fullRadius,
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              color: color,
-              backgroundColor: color.withValues(alpha: 0.15),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  next == null
-                      ? 'Top tier reached'
-                      : '${Formatters.score(next - stats.totalScore)} to ${tier.nextName!.label}',
-                  style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
-                ),
-              ),
-              Text(
-                '+${Formatters.score(stats.weeklyPoints)} this week',
-                style: AppTypography.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -338,36 +380,46 @@ class _ModeStatsTile extends StatelessWidget {
     final type = mode.gameMode;
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Container(
-            height: 40,
-            width: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: type.color.withValues(alpha: 0.16), borderRadius: AppRadius.mdRadius),
-            child: Icon(type.icon, color: type.color, size: 20),
+          Positioned(
+            right: -24,
+            top: -26,
+            child: AnimatedWatermark(icon: type.icon, color: type.color, size: 72, opacity: 0.1),
           ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(type.displayName, style: AppTypography.label.copyWith(fontSize: 15)),
-                const SizedBox(height: 2),
-                Text(
-                  '${mode.gamesPlayed} played · ${Formatters.percent(mode.accuracy)} accuracy · '
-                  'best ${Formatters.score(mode.bestScore)}',
-                  style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          Row(
+          children: [
+            Container(
+              height: 40,
+              width: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: type.color.withValues(alpha: 0.16), borderRadius: AppRadius.mdRadius),
+              child: Icon(type.icon, color: type.color, size: 20),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            Formatters.score(mode.totalScore),
-            style: AppTypography.title.copyWith(color: AppColors.scoreGold, fontWeight: FontWeight.w800),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(type.displayName, style: AppTypography.label.copyWith(fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${mode.gamesPlayed} played · ${Formatters.percent(mode.accuracy)} accuracy · '
+                    'best ${Formatters.score(mode.bestScore)}',
+                    style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              Formatters.score(mode.totalScore),
+              style: AppTypography.title.copyWith(color: AppColors.scoreGold, fontWeight: FontWeight.w800),
+            ),
+        ],
           ),
         ],
       ),
@@ -427,35 +479,47 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Color.alphaBlend(color.withValues(alpha: 0.08), context.colors.surface),
         borderRadius: AppRadius.lgRadius,
         border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
-            child: Icon(icon, size: 18, color: color),
+          Positioned(
+            right: -14,
+            bottom: -16,
+            child: AnimatedWatermark(icon: icon, color: color, size: 64, opacity: 0.12),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
               children: [
-                Text(
-                  value,
-                  style: AppTypography.title.copyWith(fontWeight: FontWeight.w800),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.16), shape: BoxShape.circle),
+                  child: Icon(icon, size: 18, color: color),
                 ),
-                Text(
-                  label,
-                  style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        value,
+                        style: AppTypography.title.copyWith(fontWeight: FontWeight.w800),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        label,
+                        style: AppTypography.caption.copyWith(color: context.colors.textSecondary),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

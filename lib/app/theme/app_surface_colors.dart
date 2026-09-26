@@ -33,34 +33,35 @@ class AppSurfaceColors extends ThemeExtension<AppSurfaceColors> {
   final Color shimmerBase;
   final Color shimmerHighlight;
 
+  // Warm neutrals, same values as the website's light/dark tokens.
   static const dark = AppSurfaceColors(
-    background: Color(0xFF0B0B0F),
-    surface: Color(0xFF16161D),
-    surfaceElevated: Color(0xFF1F1F29),
-    divider: Color(0xFF2B2B36),
-    textPrimary: Color(0xFFF5F5F7),
-    textSecondary: Color(0xFFA0A0AD),
-    textDisabled: Color(0xFF5C5C68),
-    answerDefault: Color(0xFF1F1F29),
-    answerSelected: Color(0xFF2A2A55),
+    background: Color(0xFF131416),
+    surface: Color(0xFF1B1C1F),
+    surfaceElevated: Color(0xFF232428),
+    divider: Color(0xFF2C2D31),
+    textPrimary: Color(0xFFECEAE4),
+    textSecondary: Color(0xFF9A9893),
+    textDisabled: Color(0xFF5E5D5A),
+    answerDefault: Color(0xFF1F2023),
+    answerSelected: Color(0xFF26302A),
     overlay: Color(0x99000000),
-    shimmerBase: Color(0xFF1C1C24),
-    shimmerHighlight: Color(0xFF2A2A34),
+    shimmerBase: Color(0xFF1E1F22),
+    shimmerHighlight: Color(0xFF2A2B2F),
   );
 
   static const light = AppSurfaceColors(
-    background: Color(0xFFF7F7FA),
+    background: Color(0xFFF5F3EE),
     surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFF0F0F5),
-    divider: Color(0xFFE2E2EA),
-    textPrimary: Color(0xFF17171F),
-    textSecondary: Color(0xFF5C5C6B),
-    textDisabled: Color(0xFFAFAFBC),
-    answerDefault: Color(0xFFF0F0F5),
-    answerSelected: Color(0xFFE6E0FF),
+    surfaceElevated: Color(0xFFEFECE5),
+    divider: Color(0xFFE4E0D8),
+    textPrimary: Color(0xFF1E1F22),
+    textSecondary: Color(0xFF6B6A66),
+    textDisabled: Color(0xFFB3B0A8),
+    answerDefault: Color(0xFFFFFFFF),
+    answerSelected: Color(0xFFE7EEE9),
     overlay: Color(0x66000000),
-    shimmerBase: Color(0xFFECECF2),
-    shimmerHighlight: Color(0xFFF8F8FB),
+    shimmerBase: Color(0xFFECE8E0),
+    shimmerHighlight: Color(0xFFF7F5F0),
   );
 
   @override

@@ -6,7 +6,7 @@ import 'package:song_guessor/core/providers/core_providers.dart';
 import 'package:song_guessor/main.dart';
 
 void main() {
-  testWidgets('App boots and renders the app name', (WidgetTester tester) async {
+  testWidgets('App boots and shows the logo', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -22,7 +22,8 @@ void main() {
     // the test fails on a "pending timer" that isn't actually a bug.
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('SongGuessor'), findsOneWidget);
+    // The splash shows the Songzy logo (the name is part of the artwork).
+    expect(find.byWidgetPredicate((w) => w is Image && w.semanticLabel == 'Songzy'), findsOneWidget);
 
     // EqualizerBars' AnimationController repeats forever — unmount the tree
     // so it disposes (cancelling its ticker) before the test ends.

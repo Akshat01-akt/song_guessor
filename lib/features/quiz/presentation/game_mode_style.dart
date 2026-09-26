@@ -20,7 +20,7 @@ extension GameModeStyle on GameMode {
     GameMode.speed => AppColors.scoreGold,
     GameMode.progressive => AppColors.info,
     GameMode.artistGuess => AppColors.secondary,
-    GameMode.albumGuess => const Color(0xFF7FDBDA),
+    GameMode.albumGuess => const Color(0xFF79A3A0),
     GameMode.streak => AppColors.streakFlame,
     GameMode.lives => AppColors.error,
   };

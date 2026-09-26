@@ -121,3 +121,25 @@ export function modeLabel(key: string): string {
 
 export const formatNumber = (n: number) => n.toLocaleString("en-US");
 export const formatPercent = (fraction: number) => `${Math.round(fraction * 100)}%`;
+
+/** "just now", "5m ago", "3h ago", "2d ago", "3w ago" — same as the app's Formatters.timeAgo. */
+export function timeAgo(iso: string, now = Date.now()): string {
+  const seconds = Math.max(0, (now - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)}d ago`;
+  return `${Math.floor(seconds / (7 * 86400))}w ago`;
+}
+
+/** Share of players at or above `rank`: 3 of 200 → "1.5%", 20 of 80 → "25%" (as the app). */
+export function topPercent(rank: number, total: number): string {
+  const pct = (rank / total) * 100;
+  return pct < 10 ? `${pct.toFixed(1).replace(".0", "")}%` : `${Math.round(pct)}%`;
+}
+
+/** Icon + colour for a stats/leaderboard mode key (game mode or song source). */
+export function modeMeta(key: string): { icon: LucideIcon; color: string } {
+  const meta = GAME_MODES[key as GameMode] ?? SOURCES[key as QuizSourceType];
+  return meta ?? { icon: Music, color: "#7d9a86" };
+}

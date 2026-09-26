@@ -45,13 +45,16 @@ class AppErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 48,
-              color: AppColors.error,
-            ).animate().fadeIn(duration: 250.ms).shakeX(hz: 3, amount: 4),
-            const SizedBox(height: AppSpacing.md),
-            Text(message, textAlign: TextAlign.center, style: AppTypography.bodyMedium),
+            Container(
+              height: 72,
+              width: 72,
+              decoration: BoxDecoration(color: AppColors.error.withValues(alpha: 0.12), shape: BoxShape.circle),
+              child: Icon(icon, size: 32, color: AppColors.error),
+            ).animate().fadeIn(duration: 250.ms).scaleXY(begin: 0.9, end: 1, curve: Curves.easeOut),
+            const SizedBox(height: AppSpacing.lg),
+            Text(message, textAlign: TextAlign.center, style: AppTypography.bodyMedium)
+                .animate()
+                .fadeIn(delay: 80.ms, duration: 250.ms),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.lg),
               AppButton(

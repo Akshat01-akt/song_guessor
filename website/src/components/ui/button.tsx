@@ -13,9 +13,20 @@ const styles: Record<Variant, string> = {
   danger: "bg-surface text-danger border border-line hover:bg-surface-2",
 };
 
-type Props = HTMLMotionProps<"button"> & { variant?: Variant; loading?: boolean; full?: boolean };
+type Size = "md" | "sm" | "icon" | "icon-sm";
 
-export function Button({ variant = "primary", loading, full, disabled, className, children, ...rest }: Props) {
+// Sizes live here rather than in callers' className: two conflicting
+// utilities (px-5 vs px-0) have no guaranteed winner in Tailwind.
+const sizes: Record<Size, string> = {
+  md: "h-11 px-5",
+  sm: "h-9 px-3.5",
+  icon: "size-10 shrink-0",
+  "icon-sm": "size-9 shrink-0",
+};
+
+type Props = HTMLMotionProps<"button"> & { variant?: Variant; size?: Size; loading?: boolean; full?: boolean };
+
+export function Button({ variant = "primary", size = "md", loading, full, disabled, className, children, ...rest }: Props) {
   const inactive = disabled || loading;
   return (
     <motion.button
@@ -24,8 +35,9 @@ export function Button({ variant = "primary", loading, full, disabled, className
       transition={{ duration: 0.15 }}
       disabled={inactive}
       className={clsx(
-        "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition-[filter,background-color,color] disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium [&_svg]:shrink-0 transition-[filter,background-color,color] disabled:cursor-not-allowed disabled:opacity-50",
         styles[variant],
+        sizes[size],
         full && "w-full",
         className,
       )}

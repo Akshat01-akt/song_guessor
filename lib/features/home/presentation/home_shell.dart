@@ -20,6 +20,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   int _currentIndex = 0;
 
   static const _titles = ['Home', 'Play', 'Rank', 'Profile'];
+  static const _backdrops = [MusicBackdrop.home, MusicBackdrop.play, MusicBackdrop.ranks, MusicBackdrop.profile];
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +50,17 @@ class _HomeShellState extends ConsumerState<HomeShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: const [
-          HomeTab(),
-          PlayTab(),
-          LeaderboardTab(),
-          ProfileTab(),
-        ],
+      body: MusicBackground(
+        variant: _backdrops[_currentIndex],
+        child: IndexedStack(
+          index: _currentIndex,
+          children: const [
+            HomeTab(),
+            PlayTab(),
+            LeaderboardTab(),
+            ProfileTab(),
+          ],
+        ),
       ),
       bottomNavigationBar: AppBottomNav(
         currentIndex: _currentIndex,

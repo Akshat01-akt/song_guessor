@@ -20,7 +20,7 @@ and CI.
 |---|---|---|---|
 | 0 | Product planning (PRD, ERD, API) | ✅ | `PRD.md`, `DEVELOPMENT_PLAN.md`, `GAMEPLAY_MECHANICS.md` |
 | 1 | Project setup | 🟡 | Flutter + Riverpod + go_router + Dio set up. No build flavors, no CI (see 21). |
-| 2 | Design system | ✅ | `lib/app/theme`, shared widgets in `lib/core/widgets`, light/dark mode |
+| 2 | Design system | ✅ | `lib/app/theme`, shared widgets in `lib/core/widgets`, light/dark mode, animated music backgrounds (`MusicBackground`) |
 | 3 | Authentication | ✅ | splash, login, register, forgot/reset password, token refresh |
 | 4 | User profile | 🟡 | stats, rank/tier card and points by mode are done. Avatar and favourite genres/artists are missing. |
 | 5 | Music providers | ✅ | iTunes (search/artist/genre/random) + Deezer (playlist import) |
@@ -37,7 +37,7 @@ and CI.
 | 17 | Multiplayer | ⏸ | post-MVP |
 | 18 | Analytics / Crashlytics | ⬜ | no Firebase dependency yet |
 | 19 | Monetization | ⏸ | post-MVP |
-| 20 | Testing | 🟡 | only `test/checkpoint_scoring_test.dart`. No widget/integration tests. |
+| 20 | Testing | 🟡 | `test/checkpoint_scoring_test.dart`, `test/music_background_test.dart`. No integration tests. |
 | 21 | CI/CD | ⬜ | no `.github/workflows` |
 
 ### Deferred game modes (⏸)
@@ -60,3 +60,8 @@ multiplayer room, tournament.
 | Date | Change |
 |---|---|
 | 2026-09-26 | Tracker created. Staged: animated dialogs, "Ready?" dialog before quiz start, loading dialogs with message. |
+| 2026-09-26 | Animated music backgrounds (`lib/core/widgets/music_background.dart`): rising notes, sound wave, spinning record, equalizer bars, headphones — a different mix per screen (Home/Play/Rank/Profile tabs, quiz config, quiz play, daily challenge, auth). Stops when the system asks for reduced motion. Same motifs as the website. |
+| 2026-09-26 | Animations: `QuizTypeCard` (every quiz tile on Home/Play) gets a tap ripple + sonar ring from the touch point, an equalizer that rises while pressed, an icon bop, and a pointer glow on mouse devices. Home: greeting card with drifting gradient, swaying note, live wave and letter-by-letter name; Quick Play hero with spinning record, light sweep, sonar-pulsing Play pill with rising notes, and an equalizer strip. All stop under reduced motion. Test: `test/quiz_type_card_test.dart`. |
+| 2026-09-26 | Dark is the default theme (saved light/system choices still win). Animated corner watermarks matched to each icon (`AnimatedWatermark`: rings for mics, spinning records, flickering flames, beating hearts, shining trophies…) on quiz cards and Profile rank/stat/mode tiles; `LightSweep` on the rank card and Your-rank bar; podium stage lights and a sparkling trophy; aurora glows + twinkling specks in every screen background. |
+| 2026-09-26 | Renamed to **Songzy** (display name on Android/iOS/web, `AppConstants.appName`); package id and Dart package stay `song_guessor`. Splash uses the `logo_one` artwork (`assets/logo/logo_splash.png`, cropped) with turning light rays, neon sonar rings and orbiting sparkles. Fixed `pubspec.yaml` asset entries (folder needs a trailing `/`). |
+| 2026-09-26 | Home greeting is now `TimeOfDayHeader`: an animated sky per time of day (morning sunrise + birds, afternoon sun + clouds, evening sunset behind hills + first stars, night moon + twinkling and shooting stars) with the period and current time; switches as the hour turns. Profile name card restyled like Quick Play on shared `VinylStage` (record, light sweep, equalizer) + `SonarNotes` (rings and rising notes round the avatar). Tests: `test/time_of_day_header_test.dart`. |

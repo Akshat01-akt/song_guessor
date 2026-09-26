@@ -25,7 +25,7 @@ export default function PlayPage() {
           const meta = GAME_MODES[mode];
           const Icon = meta.icon;
           return (
-            <HoverCard key={mode} onClick={() => router.push(`/quiz/new?mode=${mode}`)} className="flex flex-col gap-4">
+            <HoverCard key={mode} accent={meta.color} watermark={Icon} onClick={() => router.push(`/quiz/new?mode=${mode}`)} className="flex flex-col gap-4">
               <IconTile color={meta.color}>
                 <Icon className="size-5" />
               </IconTile>
@@ -58,6 +58,8 @@ export default function PlayPage() {
             return (
               <HoverCard
                 key={pack.id}
+                accent={color}
+                watermark={Icon}
                 disabled={busy}
                 onClick={() => launch(() => quizApi.createPackQuiz(pack.id))}
                 className="flex items-center gap-4"
@@ -84,7 +86,7 @@ export default function PlayPage() {
       <SectionLabel>Coming soon</SectionLabel>
       <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {COMING_SOON.map(({ name, tagline, icon: Icon }) => (
-          <HoverCard key={name} disabled className="flex flex-col gap-3 opacity-60">
+          <HoverCard key={name} disabled accent="var(--muted)" watermark={Icon} className="flex flex-col gap-3 opacity-60">
             <span className="flex items-center justify-between">
               <IconTile color="var(--muted)" size="sm">
                 <Icon className="size-4" />

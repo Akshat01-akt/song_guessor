@@ -138,13 +138,13 @@ function QuizConfig() {
       {isEndless(mode) ? null : (
         <Step title="Questions">
           <div className="inline-flex items-center gap-4 rounded-xl border border-line bg-surface p-1.5">
-            <Button variant="ghost" className="h-9 w-9 px-0" aria-label="Fewer questions" disabled={count <= COUNT_MIN} onClick={() => setCount(count - COUNT_STEP)}>
+            <Button variant="ghost" size="icon-sm" aria-label="Fewer questions" disabled={count <= COUNT_MIN} onClick={() => setCount(count - COUNT_STEP)}>
               <Minus className="size-4" />
             </Button>
             <motion.span key={count} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="w-28 text-center text-sm font-medium tabular-nums text-fg">
               {count} questions
             </motion.span>
-            <Button variant="ghost" className="h-9 w-9 px-0" aria-label="More questions" disabled={count >= COUNT_MAX} onClick={() => setCount(count + COUNT_STEP)}>
+            <Button variant="ghost" size="icon-sm" aria-label="More questions" disabled={count >= COUNT_MAX} onClick={() => setCount(count + COUNT_STEP)}>
               <Plus className="size-4" />
             </Button>
           </div>
@@ -178,7 +178,7 @@ function SelectedCard({ title, subtitle, onClear }: { title: string; subtitle?: 
           <span className="block font-medium text-fg">{title}</span>
           {subtitle ? <span className="block text-sm text-muted">{subtitle}</span> : null}
         </span>
-        <Button variant="ghost" className="h-9 w-9 px-0" aria-label="Clear" onClick={onClear}>
+        <Button variant="ghost" size="icon-sm" aria-label="Clear" onClick={onClear}>
           <X className="size-4" />
         </Button>
       </Card>
