@@ -352,3 +352,26 @@ def test_quick_game_over_closes_sockets_and_room():
 def test_room_round_trips_through_dict():
     room = started()
     assert Room.from_dict(room.to_dict()) == room
+
+
+# --- final review fixes ------------------------------------------------------
+
+def test_room_with_only_leavers_left_closes():
+    room = started()
+    send(room, "a", {"type": "leave"}, clip(room) + 1)  # b wins
+    apply(room, {"type": "disconnect", "user_id": "b", "conn_id": "c-b"}, clip(room) + 2)
+    _, effects = tick(room, clip(room) + 2 + E.RECONNECT_GRACE_MS)
+    assert DeleteRoom() in effects and room.stage == "closed"
+
+
+def test_starting_times_out_back_to_lobby():
+    room = mk_room()
+    join(room, "a"); join(room, "b")
+    send(room, "a", {"type": "start"}, 100)
+    assert E.next_deadline(room) == 100 + E.STARTING_TIMEOUT_MS
+    outs, _ = tick(room, 100 + E.STARTING_TIMEOUT_MS)
+    assert room.stage == "lobby" and room.deadline is None
+    assert [o.to for o in outs if o.msg["type"] == "error"] == ["c-a"]
+    _, effects = apply(room, {"type": "quiz_ready", "match_id": "late", "questions": questions(1),
+                              "sessions": {"a": "s-a", "b": "s-b"}}, 100 + E.STARTING_TIMEOUT_MS + 5)
+    assert effects == [AbandonMatch("late")]

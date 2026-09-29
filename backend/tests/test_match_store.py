@@ -76,3 +76,27 @@ async def _rebuild():
 def test_rebuild_keeps_multiplayer_board(run):
     rank, points = run(_rebuild)
     assert rank == 1 and points > 0
+
+
+async def _orphans():
+    from app.services.multiplayer import room_hub
+
+    await seed_songs()
+    a, _ = await make_user("ann")
+    b, _ = await make_user("ben")
+    async with AsyncSessionLocal() as db:
+        orphan, _, _ = await match_store.generate_match(db, "GONE22", "private", a, SETTINGS, [a, b])
+    live_room = await room_hub.create_room("private", a, 8, SETTINGS)
+    async with AsyncSessionLocal() as db:
+        live, _, _ = await match_store.generate_match(db, live_room.code, "private", a, SETTINGS, [a, b])
+    live_room.match_id = live
+    await room_hub.save_room(live_room)
+
+    await room_hub.abandon_orphaned_matches()
+    async with AsyncSessionLocal() as db:
+        return {str(m.id): m.status.value for m in (await db.execute(select(Match))).scalars()}, orphan, live
+
+
+def test_orphaned_matches_are_abandoned(run):
+    statuses, orphan, live = run(_orphans)
+    assert statuses == {orphan: "abandoned", live: "in_progress"}

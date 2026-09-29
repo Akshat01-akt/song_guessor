@@ -23,6 +23,9 @@ router = APIRouter()
 AUTH_TIMEOUT_S = 5
 CLOSE_UNAUTHORIZED = 4401
 CLOSE_NOT_FOUND = 4404
+# how often an open room socket checks that the room's loop is running (it
+# can die with its process or on a Redis error, and timers need it)
+DRIVER_CHECK_S = 2
 
 
 async def authenticate(websocket: WebSocket) -> User | None:
@@ -83,6 +86,7 @@ async def room_socket(websocket: WebSocket, code: str) -> None:
         await run_until_first_done(
             _read_client(websocket, code, user_id, conn_id),
             _forward_events(websocket, pubsub, conn_id),
+            _keep_driver_alive(code),
         )
     finally:
         await room_hub.push_event(code, {"type": "disconnect", "user_id": user_id, "conn_id": conn_id})
@@ -103,6 +107,12 @@ async def _read_client(websocket: WebSocket, code: str, user_id: str, conn_id: s
         await room_hub.ensure_driver(code)  # restarts the room's loop if its process died
         if msg.type == "leave":
             return
+
+
+async def _keep_driver_alive(code: str) -> None:
+    while True:
+        await asyncio.sleep(DRIVER_CHECK_S)
+        await room_hub.ensure_driver(code)
 
 
 async def _forward_events(websocket: WebSocket, pubsub, conn_id: str) -> None:

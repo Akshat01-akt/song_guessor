@@ -18,6 +18,8 @@ ANSWER_WINDOW_MS = 15000
 GRACE_MS = 1500
 REVEAL_MS = 4000
 RECONNECT_GRACE_MS = 30000
+# quiz generation that never reports back (e.g. its process restarted)
+STARTING_TIMEOUT_MS = 60000
 MIN_PLAYERS = 2
 
 QUICK_SETTINGS = {"source_type": "random", "difficulty": "mixed", "question_count": 10}
@@ -232,7 +234,7 @@ def _remove(room: Room, p: Player, step: _Step) -> None:
     """Out of the room entirely (lobby / finished)."""
     del room.players[p.user_id]
     step.send({"type": "player_left", "user_id": p.user_id, "temporary": False})
-    if not room.players:
+    if all(q.left for q in room.players.values()):  # nobody who could still play
         _close(room, step)
     elif room.kind == "quick" and room.stage == "lobby":
         step.error(None, "opponent_left", "Your opponent didn't join", close=True)
@@ -296,6 +298,8 @@ def _advance(room: Room, now: int, step: _Step) -> None:
             room.deadline = room.clip_started_at + ANSWER_WINDOW_MS + GRACE_MS
         elif stage == "playing":
             _close_round(room, now, step)
+        elif stage == "starting":
+            _fail_start(room, now, "Couldn't start the game — try again", step)
         elif stage == "reveal":
             if room.round_index + 1 < len(room.questions):
                 _start_round(room, now, step)
@@ -303,7 +307,7 @@ def _advance(room: Room, now: int, step: _Step) -> None:
                 _finish(room, "completed", step)
 
 
-def _begin_start(room: Room, step: _Step) -> None:
+def _begin_start(room: Room, now: int, step: _Step) -> None:
     for uid in [uid for uid, p in room.players.items() if not p.connected]:
         del room.players[uid]
         step.send({"type": "player_left", "user_id": uid, "temporary": False})
@@ -312,7 +316,8 @@ def _begin_start(room: Room, step: _Step) -> None:
         p.score = p.correct = p.best_streak = 0
     room.stage = "starting"
     room.match_id, room.questions, room.round_index = None, [], -1
-    room.clip_started_at = room.deadline = room.game_over = None
+    room.clip_started_at = room.game_over = None
+    room.deadline = now + STARTING_TIMEOUT_MS
     count = None if room.settings["source_type"] == "pack" else room.settings["question_count"]
     step.send({"type": "game_starting", "question_count": count})
     step.effects.append(GenerateMatch(room.kind, room.host_id, room.settings, list(room.players)))
@@ -400,7 +405,7 @@ def _on_join(room: Room, e: dict, now: int, step: _Step) -> None:
     step.send({"type": "player_joined", "player": _public(p)})
     everyone_here = all(q.connected for q in room.players.values())
     if room.kind == "quick" and room.stage == "lobby" and len(room.players) == MIN_PLAYERS and everyone_here:
-        _begin_start(room, step)
+        _begin_start(room, now, step)
 
 
 def _on_disconnect(room: Room, e: dict, now: int, step: _Step) -> None:
@@ -434,11 +439,15 @@ def _on_quiz_ready(room: Room, e: dict, now: int, step: _Step) -> None:
 
 
 def _on_quiz_failed(room: Room, e: dict, now: int, step: _Step) -> None:
-    if room.stage != "starting":
-        return
+    if room.stage == "starting":
+        _fail_start(room, now, e["message"], step)
+
+
+def _fail_start(room: Room, now: int, message: str, step: _Step) -> None:
     room.stage = "lobby"
+    room.deadline = None
     host = room.players.get(room.host_id)
-    step.error(host.conn_id if host else None, "quiz_failed", e["message"])
+    step.error(host.conn_id if host else None, "quiz_failed", message)
     for p in room.players.values():
         if p.connected:
             step.send(_snapshot(room, p, now), to=p.conn_id)
@@ -487,7 +496,7 @@ def _c_start(room: Room, p: Player, msg: dict, now: int, step: _Step) -> None:
         return step.error(p.conn_id, "not_allowed", "The game has already started")
     if sum(1 for q in room.players.values() if q.connected) < MIN_PLAYERS:
         return step.error(p.conn_id, "not_enough_players", "Wait for at least one more player")
-    _begin_start(room, step)
+    _begin_start(room, now, step)
 
 
 def _c_play_again(room: Room, p: Player, msg: dict, now: int, step: _Step) -> None:
@@ -499,7 +508,7 @@ def _c_play_again(room: Room, p: Player, msg: dict, now: int, step: _Step) -> No
         del room.players[uid]
     if sum(1 for q in room.players.values() if q.connected) < MIN_PLAYERS:
         return step.error(p.conn_id, "not_enough_players", "Wait for at least one more player")
-    _begin_start(room, step)
+    _begin_start(room, now, step)
 
 
 def _c_leave(room: Room, p: Player, msg: dict, now: int, step: _Step) -> None:

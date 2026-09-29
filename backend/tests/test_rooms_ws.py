@@ -184,3 +184,22 @@ def test_reconnect_mid_round(client, run, connect):
     b.send_json({"type": "answer", "question_id": question["id"], "selected_song_id": correct_answer(run, code),
                  "response_time_ms": 500})
     recv_until(a, "player_answered", where=lambda m: m["user_id"] == b_id)
+
+
+@pytest.mark.timeout(20)
+def test_timers_survive_the_driver_dying(client, run, connect):
+    run(seed_songs)
+    _, a_tok = run(make_user, "alice")
+    _, b_tok = run(make_user, "bob")
+    code = create_room(client, a_tok)
+    a, b = connect(code, a_tok), connect(code, b_tok)
+    recv_until(b, "room_state")
+    a.send_json({"type": "start"})
+    recv_until(a, "round_start")
+
+    async def kill_drivers():
+        for task in list(room_hub._drivers):
+            task.cancel()
+    run(kill_drivers)
+    # nobody answers: only the round timer can produce the result
+    assert recv_until(a, "round_result")["index"] == 0
