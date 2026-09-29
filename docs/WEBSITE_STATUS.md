@@ -36,6 +36,7 @@ Catch-up order: **W0 → W2 → W3 → W4 → W5**, which gets the website level
 | W5 | Player features: profile + stats + history, leaderboards (period/mode), daily challenge | `/users/me/*`, `/leaderboards`, `/daily-challenge*` | — | ✅ |
 | W1 | Public pages (after catch-up; the app has none): landing, "get the app" links, public leaderboard, daily challenge teaser | public endpoints | B2 (public read endpoints), B3 (rate-limit key) | ⬜ |
 | W6 | Quality + launch: responsive/mobile web, accessibility, tests (Playwright), CI, deploy | — | — | ⬜ |
+| W7 | Multiplayer: 1v1 Battle (quick match, challenge a friend) and Multiplayer Room — lobby, live rounds, results | `/rooms*`, `/ws/rooms/{code}`, `/ws/quick-match` | done (2026-09-29) | 🟡 |
 
 Backend change IDs (B1–B3) are defined in
 [`API_REFERENCE.md` → "What the website needs"](API_REFERENCE.md#what-the-website-needs-from-the-backend-gaps).
@@ -56,7 +57,8 @@ Backend change IDs (B1–B3) are defined in
 3. [x] W0 setup
 4. [x] W5: profile page (rank card, stats, points by mode, history, theme, log out) and leaderboard page (period/mode filters, podium, your standing)
 5. [x] W5: daily challenge page (`/daily`)
-6. [ ] W1 public pages or W6 quality/launch — to be decided
+6. [ ] W7 multiplayer screens (backend ready) — plan 2 of the multiplayer spec
+7. [ ] W1 public pages or W6 quality/launch — to be decided
 
 ## Change log
 
@@ -75,3 +77,4 @@ Backend change IDs (B1–B3) are defined in
 | 2026-09-26 | Dark is the default theme. `Watermark` corner icons animated to match their meaning on all quiz/mode/pack cards and Profile containers; light sweep on the rank card and Your-rank card; podium stage lights and crown sparkles; aurora glows + twinkling specks behind every screen. |
 | 2026-09-26 | Renamed to **Songzy**: brand mark uses the logo, tab titles, favicon/apple icon from `logo_one`. New once-per-session splash (`components/splash-screen.tsx`). Fix: the pre-paint theme script was imported from a client module and rendered as `function(){…}`, so it never ran — both head scripts now live in `lib/init-scripts.ts`. |
 | 2026-09-26 | Home greeting is now `TimeOfDayCard`: animated sky per time of day (same periods/scenes as the app) with the period and current time. Profile name card restyled like Quick Play: shared `VinylStage`, `SonarNotes` and `useTilt` extracted into `quick-play-hero.tsx`. |
+| 2026-09-29 | W7 added. Multiplayer backend done (rooms, quick match, WebSockets — see API_REFERENCE.md "Multiplayer"); website screens not started. |

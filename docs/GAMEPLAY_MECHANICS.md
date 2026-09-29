@@ -168,8 +168,8 @@ leaderboards also keep per-source boards (`mode=artist`, `mode=pack`, ...).
 Planned modes that need more than the 30s preview + metadata we have:
 Complete the Lyrics (licensed lyrics API), Emoji Song (authored clues),
 Instrumental / Audio Round (stem separation), Reverse Song (server-side
-audio processing), and 1v1 Battle / Multiplayer Room / Tournament
-(real-time rooms — Phase 17).
+audio processing), and Tournament. 1v1 Battle and Multiplayer Room
+are live rooms — see §8.
 
 ## 7. Daily Challenge
 
@@ -188,3 +188,29 @@ converge on one).
   to that session's score, so it also counts on the global leaderboards.
 - **Daily leaderboard.** `GET /daily-challenge/leaderboard`: today's
   completed attempts, highest score first, ties to whoever finished first.
+
+## 8. Multiplayer (1v1 Battle, Multiplayer Room)
+
+Everyone in a room plays the **same quiz at the same time**, with Classic
+scoring (§1 checkpoint tiers + streak multiplier), each answer scored by the
+same server code as solo play.
+
+- **Private room:** 2–8 players join with a 6-character code; the host picks
+  source, difficulty and question count (5–20) and presses Start.
+  "Challenge a friend" is a private room capped at 2.
+- **Quick match (1v1):** two waiting players are paired and the game starts
+  by itself — random songs, 10 questions, Mixed difficulty.
+- **A round:** 3 s countdown while the clip loads → 15 s to answer (+1.5 s
+  for network lag) → 4 s reveal of the correct song, everyone's points and
+  the standings. The round ends early once every connected player answered.
+  No answer = a miss (0 points, streak resets).
+- **Response time:** measured by the player's device from when its clip
+  started, but never counted as more than 1.5 s faster than the server saw
+  the answer arrive.
+- **Result:** highest score wins; equal top scores are a **draw**; everyone
+  else loses. A player who leaves mid-game (or is gone for more than 30 s)
+  keeps their points but gets a **loss**. If only one player is left, the
+  game ends and they win.
+- **Counting:** match points count toward the player's stats, the global
+  boards and the **Multiplayer** leaderboard; the profile also shows games,
+  wins, losses, draws and win rate.

@@ -68,6 +68,67 @@ second backend for the website — add endpoints here instead.
 | GET | `/daily-challenge/quiz` | 🔒 | — | W5 |
 | GET | `/daily-challenge/leaderboard` | 🔒 | — | W5 |
 
+### Multiplayer — `rooms.py`, `ws.py`
+
+1v1 Battle and Multiplayer Room (design: `superpowers/specs/2026-09-29-multiplayer-design.md`; rules: GAMEPLAY_MECHANICS.md §8).
+
+| Method | Path | 🔒 | Limit | Web |
+|---|---|---|---|---|
+| POST | `/rooms` — `{settings, max_players 2–8}` → `{code}` | 🔒 | 10/min | W7 |
+| GET | `/rooms/{code}` — `{exists, kind, player_count, max_players, settings, stage, joinable}` | 🔒 | — | W7 |
+| WS | `/ws/rooms/{code}` (code is case-insensitive) | 🔒 | — | W7 |
+| WS | `/ws/quick-match` | 🔒 | — | W7 |
+
+`settings`: `source_type` (`random|artist|genre|playlist|pack`), `difficulty` (`easy|medium|hard|mixed`),
+`question_count` (5–20), plus `provider_artist_ids` / `genre_names` / `playlist_ids` / `pack_id` for that source.
+Always Classic rules.
+
+**Sockets.** The first message must be `{"type":"auth","token":"<access JWT>"}` within 5 s, else the
+socket closes with **4401**. An unknown room sends `error room_not_found` and closes with **4404**.
+Every message is JSON with a `type`.
+
+Room socket, client → server:
+
+| type | payload | who / when |
+|---|---|---|
+| `update_settings` | `settings` | host, lobby, private rooms |
+| `start` | – | host, lobby, ≥ 2 connected players |
+| `answer` | `question_id`, `selected_song_id` (null = no guess), `response_time_ms` | playing, once per round |
+| `play_again` | – | host, after a private game |
+| `leave` | – | anyone |
+
+Room socket, server → client:
+
+| type | payload |
+|---|---|
+| `room_state` | snapshot after auth and every reconnect: `code, kind, host_id, max_players, settings, stage, you, players[{user_id, name, connected, left, answered, score}], round{index, count, question, starts_in_ms, ms_left, answered, your_answer} \| null, game_over \| null` |
+| `player_joined` | `player` |
+| `player_left` | `user_id`, `temporary` (true while inside the 30 s reconnect grace) |
+| `host_changed` | `host_id` |
+| `settings_changed` | `settings` |
+| `game_starting` | `question_count` (null for packs) |
+| `round_start` | `index, count, question{id, position, clip_preview_url, clip_start_offset_ms, options[]}, starts_in_ms, answer_window_ms` |
+| `player_answered` | `user_id` |
+| `round_result` | `index, correct_song_id, results[{user_id, selected_song_id, is_correct, tier, points, total}], standings[{user_id, name, score}]` |
+| `game_over` | `match_id, reason (completed / opponent_left / not_enough_players), standings[{user_id, name, score, correct, best_streak, placement, result}]` |
+| `error` | `code, message` |
+
+Error codes: `invalid_message, not_host, not_allowed, not_enough_players, room_full, game_in_progress,
+not_invited, left_match, opened_elsewhere, room_not_found, round_not_started, round_closed,
+wrong_question, already_answered, invalid_option, not_in_match, quiz_failed, opponent_left`.
+`room_full`, `game_in_progress`, `not_invited`, `left_match`, `opened_elsewhere` and `opponent_left` close the socket.
+
+Quick-match socket: after auth the server sends `queued` (once the player is in the queue), then
+`matched {room_code, opponent: {id, name}}` and closes; the client then opens `/ws/rooms/{room_code}`.
+The quick room starts by itself when both players are connected.
+
+**Related changes**
+- `GET /leaderboards?mode=multiplayer` — points from match games.
+- `GET /users/me/stats` adds `multiplayer {games, wins, losses, draws, win_rate}`.
+- `GET /users/me/history` items add `match {placement, player_count}` (null for solo games).
+- Match quizzes and sessions are hidden from REST: `GET /quizzes/{id}` and `POST /quizzes/{id}/sessions`
+  → 404; `POST /quiz-sessions/{id}/answers|complete` → 403. Answers only go through the room socket.
+
 ### Ops
 
 | Method | Path | 🔒 | Web |
