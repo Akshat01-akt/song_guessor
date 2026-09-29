@@ -8,9 +8,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.daily_challenge import DailyChallenge
+from app.models.match import MatchPlayer, MatchResult
 from app.models.quiz import Quiz
 from app.models.quiz_session import QuizSession
-from app.schemas.user import ModeStats, QuizHistoryItem, UserStats
+from app.schemas.user import MatchTag, ModeStats, MultiplayerStats, QuizHistoryItem, UserStats
 from app.services import leaderboard_service
 
 
@@ -95,6 +96,18 @@ async def get_user_stats(db: AsyncSession, user_id: uuid.UUID) -> UserStats:
     global_rank, _ = await leaderboard_service.get_rank(user_id, leaderboard_service.ALL_MODES, "all_time")
     _, weekly_points = await leaderboard_service.get_rank(user_id, leaderboard_service.ALL_MODES, "weekly")
 
+    results = dict(
+        (
+            await db.execute(
+                select(MatchPlayer.result, func.count(MatchPlayer.id))
+                .where(MatchPlayer.user_id == user_id, MatchPlayer.result.is_not(None))
+                .group_by(MatchPlayer.result)
+            )
+        ).all()
+    )
+    games = sum(results.values())
+    wins = results.get(MatchResult.win, 0)
+
     answered = correct + wrong
     return UserStats(
         games_played=games_played,
@@ -117,19 +130,37 @@ async def get_user_stats(db: AsyncSession, user_id: uuid.UUID) -> UserStats:
             )
             for game_mode, games, mode_total, mode_best, mode_correct, mode_wrong in mode_rows
         ],
+        multiplayer=MultiplayerStats(
+            games=games,
+            wins=wins,
+            losses=results.get(MatchResult.loss, 0),
+            draws=results.get(MatchResult.draw, 0),
+            win_rate=wins / games if games else 0.0,
+        ),
     )
 
 
 async def get_quiz_history(db: AsyncSession, user_id: uuid.UUID, limit: int) -> list[QuizHistoryItem]:
     rows = (
         await db.execute(
-            select(QuizSession, Quiz)
+            select(QuizSession, Quiz, MatchPlayer)
             .join(Quiz, Quiz.id == QuizSession.quiz_id)
+            .outerjoin(MatchPlayer, MatchPlayer.session_id == QuizSession.id)
             .where(QuizSession.user_id == user_id, QuizSession.completed_at.is_not(None))
             .order_by(QuizSession.completed_at.desc())
             .limit(limit)
         )
     ).all()
+    match_ids = {mp.match_id for _, _, mp in rows if mp is not None}
+    player_counts = dict(
+        (
+            await db.execute(
+                select(MatchPlayer.match_id, func.count(MatchPlayer.id))
+                .where(MatchPlayer.match_id.in_(match_ids))
+                .group_by(MatchPlayer.match_id)
+            )
+        ).all()
+    ) if match_ids else {}
     return [
         QuizHistoryItem(
             session_id=session.id,
@@ -142,6 +173,7 @@ async def get_quiz_history(db: AsyncSession, user_id: uuid.UUID, limit: int) -> 
             wrong_answers=session.wrong_answers,
             best_streak=session.best_streak,
             completed_at=session.completed_at,
+            match=MatchTag(placement=mp.placement, player_count=player_counts[mp.match_id]) if mp else None,
         )
-        for session, quiz in rows
+        for session, quiz, mp in rows
     ]
