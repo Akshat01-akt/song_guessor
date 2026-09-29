@@ -18,7 +18,11 @@ const NAV = [
 
 // The daily challenge is opened from Home, so Home stays highlighted there.
 const isActive = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" || pathname.startsWith("/daily") : pathname.startsWith(href);
+  href === "/"
+    ? pathname === "/" || pathname.startsWith("/daily")
+    : href === "/play"
+      ? pathname.startsWith("/play") || pathname.startsWith("/multiplayer") || pathname.startsWith("/quiz")
+      : pathname.startsWith(href);
 
 function backdropFor(pathname: string): BackdropVariant {
   if (pathname.startsWith("/leaderboard")) return "ranks";

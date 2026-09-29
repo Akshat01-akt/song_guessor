@@ -4,22 +4,21 @@ import { useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Check, LoaderCircle, Minus, Plus, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, IconTile } from "@/components/ui/card";
 import { ErrorState, PageHeader, Skeleton } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { errorText } from "@/lib/api";
-import { catalogApi, quizApi } from "@/lib/endpoints";
+import { catalogApi, quizApi, roomApi } from "@/lib/endpoints";
 import { DIFFICULTIES, GAME_MODES, SOURCES } from "@/lib/meta";
-import { useLaunchQuiz } from "@/lib/queries";
+import { useLaunchQuiz, usePacks } from "@/lib/queries";
 import { isEndless } from "@/lib/scoring";
-import type { ArtistSearchResult, Difficulty, GameMode, Genre, Playlist, QuizSourceType } from "@/lib/types";
+import type { ArtistSearchResult, Difficulty, GameMode, Genre, Playlist, QuizPack, QuizSourceType } from "@/lib/types";
 
-type Source = Extract<QuizSourceType, "random" | "artist" | "genre" | "playlist">;
+type Source = Extract<QuizSourceType, "random" | "artist" | "genre" | "playlist" | "pack">;
 const COUNT_MIN = 5;
-const COUNT_MAX = 30;
 const COUNT_STEP = 5;
 
 export default function NewQuizPage() {
@@ -32,9 +31,23 @@ export default function NewQuizPage() {
 
 function QuizConfig() {
   const params = useSearchParams();
-  const mode = (params.get("mode") as GameMode) in GAME_MODES ? (params.get("mode") as GameMode) : "classic";
+  // ?room=2 (challenge a friend) or ?room=8 (multiplayer room): the same steps create a live room.
+  const roomSize = params.get("room");
+  const forRoom = roomSize === "2" || roomSize === "8";
+  const router = useRouter();
+  const toast = useToast();
+  const [creating, setCreating] = useState(false);
+  const [pack, setPack] = useState<QuizPack | null>(null);
+  const countMax = forRoom ? 20 : 30;
+  const mode: GameMode = forRoom ? "classic" : (params.get("mode") as GameMode) in GAME_MODES ? (params.get("mode") as GameMode) : "classic";
   // A single artist can't make a Guess the Artist quiz (same rule as the app).
-  const sources: Source[] = ["random", ...(mode === "artist_guess" ? [] : (["artist"] as Source[])), "genre", "playlist"];
+  const sources: Source[] = [
+    "random",
+    ...(mode === "artist_guess" ? [] : (["artist"] as Source[])),
+    "genre",
+    "playlist",
+    ...(forRoom ? (["pack"] as Source[]) : []),
+  ];
   const requested = params.get("source") as Source;
 
   const [source, setSource] = useState<Source>(sources.includes(requested) ? requested : "random");
@@ -45,12 +58,13 @@ function QuizConfig() {
   const [playlist, setPlaylist] = useState<Playlist | null>(null);
   const { launch, busy, overlay } = useLaunchQuiz();
 
-  const header =
-    mode === "classic"
+  const header = forRoom
+    ? { title: roomSize === "2" ? "Challenge a friend" : "Create a room", subtitle: "Pick the songs — everyone plays the same quiz live." }
+    : mode === "classic"
       ? { title: source === "random" ? "Random Quiz" : SOURCES[source].name, subtitle: SOURCES[source].tagline }
       : { title: GAME_MODES[mode].name, subtitle: GAME_MODES[mode].tagline };
 
-  const ready = { random: true, artist: !!artist, genre: !!genre, playlist: !!playlist }[source];
+  const ready = { random: true, artist: !!artist, genre: !!genre, playlist: !!playlist, pack: !!pack }[source];
 
   const start = () =>
     launch(() =>
@@ -64,6 +78,28 @@ function QuizConfig() {
         playlist_ids: source === "playlist" && playlist ? [playlist.id] : [],
       }),
     );
+
+  async function createRoom() {
+    setCreating(true);
+    try {
+      const { code } = await roomApi.create(
+        {
+          source_type: source,
+          difficulty,
+          question_count: count,
+          provider_artist_ids: source === "artist" && artist ? [artist.provider_artist_id] : [],
+          genre_names: source === "genre" && genre ? [genre.name] : [],
+          playlist_ids: source === "playlist" && playlist ? [playlist.id] : [],
+          pack_id: source === "pack" && pack ? pack.id : null,
+        },
+        Number(roomSize),
+      );
+      router.push(`/room/${code}`);
+    } catch (err) {
+      toast(errorText(err));
+      setCreating(false);
+    }
+  }
 
   return (
     <div className="max-w-2xl">
@@ -89,7 +125,7 @@ function QuizConfig() {
                   <motion.span layoutId="source-pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
                 ) : null}
                 <Icon className="relative size-4" />
-                <span className="relative">{s === "random" ? "Random" : meta.name.split(" ")[0]}</span>
+                <span className="relative">{s === "random" ? "Random" : s === "pack" ? "Pack" : meta.name.split(" ")[0]}</span>
               </button>
             );
           })}
@@ -109,6 +145,8 @@ function QuizConfig() {
               <ArtistPicker selected={artist} onSelect={setArtist} />
             ) : source === "genre" ? (
               <GenrePicker selected={genre} onSelect={setGenre} />
+            ) : source === "pack" ? (
+              <PackPicker selected={pack} onSelect={setPack} />
             ) : (
               <PlaylistPicker imported={playlist} onImport={setPlaylist} />
             )}
@@ -116,26 +154,29 @@ function QuizConfig() {
         </AnimatePresence>
       </Step>
 
-      <Step title="Difficulty">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {DIFFICULTIES.map((d) => (
-            <button
-              key={d.value}
-              onClick={() => setDifficulty(d.value)}
-              className={clsx(
-                "rounded-xl border p-3 text-left transition-colors",
-                d.value === difficulty ? "border-primary bg-[color-mix(in_srgb,var(--primary)_10%,var(--surface))]" : "border-line bg-surface hover:bg-surface-2",
-              )}
-            >
-              <span className="block text-sm font-medium text-fg">{d.label}</span>
-              <span className="block text-xs text-muted">{d.hint}</span>
-            </button>
-          ))}
-        </div>
-      </Step>
+      {/* A pack sets its own difficulty and length. */}
+      {source === "pack" ? null : (
+        <Step title="Difficulty">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {DIFFICULTIES.map((d) => (
+              <button
+                key={d.value}
+                onClick={() => setDifficulty(d.value)}
+                className={clsx(
+                  "rounded-xl border p-3 text-left transition-colors",
+                  d.value === difficulty ? "border-primary bg-[color-mix(in_srgb,var(--primary)_10%,var(--surface))]" : "border-line bg-surface hover:bg-surface-2",
+                )}
+              >
+                <span className="block text-sm font-medium text-fg">{d.label}</span>
+                <span className="block text-xs text-muted">{d.hint}</span>
+              </button>
+            ))}
+          </div>
+        </Step>
+      )}
 
       {/* Streak/lives run until the player is out — no count to pick. */}
-      {isEndless(mode) ? null : (
+      {isEndless(mode) || source === "pack" ? null : (
         <Step title="Questions">
           <div className="inline-flex items-center gap-4 rounded-xl border border-line bg-surface p-1.5">
             <Button variant="ghost" size="icon-sm" aria-label="Fewer questions" disabled={count <= COUNT_MIN} onClick={() => setCount(count - COUNT_STEP)}>
@@ -144,16 +185,38 @@ function QuizConfig() {
             <motion.span key={count} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="w-28 text-center text-sm font-medium tabular-nums text-fg">
               {count} questions
             </motion.span>
-            <Button variant="ghost" size="icon-sm" aria-label="More questions" disabled={count >= COUNT_MAX} onClick={() => setCount(count + COUNT_STEP)}>
+            <Button variant="ghost" size="icon-sm" aria-label="More questions" disabled={count >= countMax} onClick={() => setCount(count + COUNT_STEP)}>
               <Plus className="size-4" />
             </Button>
           </div>
         </Step>
       )}
 
-      <Button className="mt-10 w-full sm:w-auto sm:px-10" disabled={!ready} loading={busy} onClick={start}>
-        Start quiz
+      <Button className="mt-10 w-full sm:w-auto sm:px-10" disabled={!ready} loading={busy || creating} onClick={forRoom ? createRoom : start}>
+        {forRoom ? "Create room" : "Start quiz"}
       </Button>
+    </div>
+  );
+}
+
+function PackPicker({ selected, onSelect }: { selected: QuizPack | null; onSelect: (p: QuizPack) => void }) {
+  const packs = usePacks();
+  if (packs.isPending) return <Skeleton className="h-28" />;
+  if (packs.isError) return <ErrorState message="Couldn't load quiz packs right now." onRetry={() => packs.refetch()} />;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {packs.data.map((p) => (
+        <button
+          key={p.id}
+          onClick={() => onSelect(p)}
+          className={clsx(
+            "rounded-full border px-4 py-2 text-sm transition-colors",
+            selected?.id === p.id ? "border-primary bg-primary text-primary-fg" : "border-line bg-surface text-muted hover:text-fg",
+          )}
+        >
+          {p.title} · {p.question_count} songs
+        </button>
+      ))}
     </div>
   );
 }

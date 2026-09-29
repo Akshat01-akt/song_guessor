@@ -6,7 +6,7 @@ import { HoverCard, IconTile, Stagger } from "@/components/ui/card";
 import { ErrorState, PageHeader, SectionLabel, Skeleton } from "@/components/ui/misc";
 import { errorText } from "@/lib/api";
 import { quizApi } from "@/lib/endpoints";
-import { COMING_SOON, formatNumber, GAME_MODE_ORDER, GAME_MODES, PACK_ICONS } from "@/lib/meta";
+import { COMING_SOON, formatNumber, GAME_MODE_ORDER, GAME_MODES, LIVE_MODES, PACK_ICONS } from "@/lib/meta";
 import { useLaunchQuiz, usePacks } from "@/lib/queries";
 
 export default function PlayPage() {
@@ -82,6 +82,25 @@ export default function PlayPage() {
           })}
         </Stagger>
       )}
+
+      <SectionLabel>Play live</SectionLabel>
+      <Stagger className="grid gap-3 sm:grid-cols-2">
+        {Object.values(LIVE_MODES).map((mode) => {
+          const Icon = mode.icon;
+          return (
+            <HoverCard key={mode.name} accent={mode.color} watermark={Icon} onClick={() => router.push("/multiplayer")} className="flex items-center gap-4">
+              <IconTile color={mode.color}>
+                <Icon className="size-5" />
+              </IconTile>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium text-fg">{mode.name}</span>
+                <span className="block text-sm text-muted">{mode.tagline}</span>
+              </span>
+              <span className="rounded-full bg-[color-mix(in_srgb,var(--danger)_14%,transparent)] px-2.5 py-1 text-xs font-semibold text-danger">Live</span>
+            </HoverCard>
+          );
+        })}
+      </Stagger>
 
       <SectionLabel>Coming soon</SectionLabel>
       <Stagger className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
