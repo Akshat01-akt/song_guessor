@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Globe, RefreshCw, Trophy } from "lucide-react";
+import { Globe, RefreshCw, Trophy, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { LeaderboardRow } from "@/components/leaderboard-row";
@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { AnimatedNumber, ErrorState, PageHeader, Segmented, Skeleton, TierBadge } from "@/components/ui/misc";
 import { Watermark } from "@/components/ui/watermark";
 import { errorText } from "@/lib/api";
-import { formatNumber, GAME_MODE_ORDER, GAME_MODES, topPercent } from "@/lib/meta";
+import { formatNumber, GAME_MODE_ORDER, GAME_MODES, LIVE_MODES, topPercent } from "@/lib/meta";
 import { useLeaderboard } from "@/lib/queries";
 import type { Leaderboard, LeaderboardMode, LeaderboardPeriod } from "@/lib/types";
 import { useAuth } from "@/providers/auth-provider";
@@ -21,9 +21,10 @@ const PERIODS: { value: LeaderboardPeriod; label: string }[] = [
   { value: "weekly", label: "Weekly" },
 ];
 
-// Same filter row as the app: all modes, then each game mode.
+// Same filter row as the app: all modes, live games, then each game mode.
 const MODE_CHIPS = [
   { value: "all" as LeaderboardMode, label: "All modes", icon: Globe, color: "var(--primary)" },
+  { value: "multiplayer" as LeaderboardMode, label: "Multiplayer", icon: Users, color: LIVE_MODES.room.color },
   ...GAME_MODE_ORDER.map((m) => ({ value: m as LeaderboardMode, label: GAME_MODES[m].name, icon: GAME_MODES[m].icon, color: GAME_MODES[m].color })),
 ];
 
