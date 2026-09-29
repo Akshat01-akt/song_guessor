@@ -3,6 +3,7 @@ See docs/GAMEPLAY_MECHANICS.md for the spec this implements."""
 
 import random
 import uuid
+from collections.abc import Sequence
 from datetime import datetime, timezone
 
 from sqlalchemy import select
@@ -419,7 +420,11 @@ async def submit_answer(
     )
 
 
-async def complete_session(db: AsyncSession, user_id: uuid.UUID, session_id: uuid.UUID) -> QuizSession:
+async def complete_session(
+    db: AsyncSession, user_id: uuid.UUID, session_id: uuid.UUID, extra_modes: Sequence[str] = ()
+) -> QuizSession:
+    """[extra_modes] are further leaderboards the score counts toward
+    (multiplayer matches add "multiplayer")."""
     session = await db.get(QuizSession, session_id)
     if session is None:
         raise QuizError("Session not found")
@@ -440,6 +445,9 @@ async def complete_session(db: AsyncSession, user_id: uuid.UUID, session_id: uui
     await db.refresh(session)
 
     await leaderboard_service.record_session(
-        session.user_id, [quiz.source_type.value, quiz.game_mode.value], session.score, session.completed_at
+        session.user_id,
+        [quiz.source_type.value, quiz.game_mode.value, *extra_modes],
+        session.score,
+        session.completed_at,
     )
     return session

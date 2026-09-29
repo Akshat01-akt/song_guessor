@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.redis_client import redis_client
+from app.models.match import MatchPlayer
 from app.models.quiz import Quiz
 from app.models.quiz_session import QuizSession
 from app.models.user import User
@@ -139,12 +140,17 @@ async def rebuild_from_db(db: AsyncSession) -> int:
     rows = (
         await db.execute(
             select(
-                QuizSession.user_id, Quiz.source_type, Quiz.game_mode, QuizSession.score, QuizSession.completed_at
+                QuizSession.user_id, Quiz.source_type, Quiz.game_mode, QuizSession.score,
+                QuizSession.completed_at, MatchPlayer.id,
             )
             .join(Quiz, Quiz.id == QuizSession.quiz_id)
+            .outerjoin(MatchPlayer, MatchPlayer.session_id == QuizSession.id)
             .where(QuizSession.completed_at.is_not(None))
         )
     ).all()
-    for user_id, source_type, game_mode, score, completed_at in rows:
-        await record_session(user_id, [source_type.value, game_mode.value], score, completed_at)
+    for user_id, source_type, game_mode, score, completed_at, match_player_id in rows:
+        modes = [source_type.value, game_mode.value]
+        if match_player_id is not None:
+            modes.append("multiplayer")
+        await record_session(user_id, modes, score, completed_at)
     return len(rows)
