@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Brand } from "@/components/brand";
 import { MusicBackdrop } from "@/components/music-backdrop";
 import { Equalizer } from "@/components/ui/dialog";
+import { safeNext } from "@/lib/redirect";
 import { useAuth } from "@/providers/auth-provider";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   const router = useRouter();
 
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user) router.replace(safeNext(new URLSearchParams(window.location.search).get("next")));
   }, [user, router]);
 
   return (

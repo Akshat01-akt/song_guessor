@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { Equalizer } from "./ui/dialog";
@@ -10,9 +10,12 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const router = useRouter();
 
+  const pathname = usePathname();
+
   useEffect(() => {
-    if (user === null) router.replace("/login");
-  }, [user, router]);
+    // Remember the page (e.g. a shared room link) so login can come back to it.
+    if (user === null) router.replace(pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
+  }, [user, router, pathname]);
 
   if (!user) {
     return (
