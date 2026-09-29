@@ -2,6 +2,7 @@
 # on Base.metadata (Alembic autogenerate) can just `import app.models`.
 from app.models.artist import Artist  # noqa: F401
 from app.models.daily_challenge import DailyChallenge  # noqa: F401
+from app.models.match import Match, MatchPlayer  # noqa: F401
 from app.models.playlist import Playlist, PlaylistSong  # noqa: F401
 from app.models.quiz import Quiz, QuizQuestion  # noqa: F401
 from app.models.quiz_pack import QuizPack  # noqa: F401
