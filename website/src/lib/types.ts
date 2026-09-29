@@ -248,6 +248,7 @@ export interface RoomRound {
   question: QuizQuestion;
   starts_in_ms: number;
   ms_left: number;
+  answer_window_ms: number;
   answered: boolean;
   your_answer: string | null;
 }

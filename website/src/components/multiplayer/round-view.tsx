@@ -52,22 +52,11 @@ export function RoundView({ room, round, now, audio, onAnswer }: { room: RoomVie
 
       <TimerBar round={round} now={now} difficulty={room.settings.difficulty} revealed={!!result} />
 
-      <div className="relative">
+      {phase === "countdown" ? (
+        <Countdown seconds={countdownSeconds(round, now)} />
+      ) : (
         <ClipStage playing={audio.playing && !result} revealed={!!result} audioUnavailable={audio.unavailable} color={GAME_MODES.classic.color} correct={correct} />
-        <AnimatePresence>
-          {phase === "countdown" ? (
-            <motion.div
-              key={countdownSeconds(round, now)}
-              initial={{ scale: 1.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 grid place-items-center font-display text-7xl text-primary"
-            >
-              {countdownSeconds(round, now)}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </div>
+      )}
 
       {audio.blocked && phase === "playing" && !result ? (
         <div className="mt-4 flex justify-center">
@@ -94,6 +83,28 @@ export function RoundView({ room, round, now, audio, onAnswer }: { room: RoomVie
       <p className="mt-4 text-center text-sm text-muted">{footer(round, phase, mine)}</p>
 
       {result ? <RoundStandings room={room} round={round} /> : null}
+    </div>
+  );
+}
+
+/** 3-2-1 in the clip card's place while everyone's clip loads. */
+function Countdown({ seconds }: { seconds: number }) {
+  return (
+    <div className="relative mx-auto mt-8 grid aspect-square w-full max-w-[260px] place-items-center">
+      <div className="grid size-[82%] place-items-center rounded-[2rem] border border-line bg-surface shadow-soft">
+        <AnimatePresence mode="popLayout">
+          <motion.span
+            key={seconds}
+            initial={{ scale: 1.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.6, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-7xl text-primary"
+          >
+            {seconds}
+          </motion.span>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

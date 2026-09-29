@@ -31,9 +31,18 @@ describe("roomReducer", () => {
   it("room_state mid-round restores the round and my answer", () => {
     const state = server(initialRoomState, snapshot({
       stage: "playing",
-      round: { index: 2, count: 5, question, starts_in_ms: 0, ms_left: 9000, answered: true, your_answer: "s3" },
+      round: { index: 2, count: 5, question, starts_in_ms: 0, ms_left: 9000, answer_window_ms: 15000, answered: true, your_answer: "s3" },
     }), 50_000);
-    expect(state.room?.round).toMatchObject({ index: 2, clipStartsAt: 50_000, closesAt: 59_000, myAnswer: "s3", answered: true, result: null });
+    // 6 s into a 15 s window: the clip started before the snapshot arrived
+    expect(state.room?.round).toMatchObject({ index: 2, clipStartsAt: 44_000, closesAt: 59_000, myAnswer: "s3", answered: true, result: null });
+  });
+
+  it("room_state during the countdown keeps the scheduled start", () => {
+    const state = server(initialRoomState, snapshot({
+      stage: "countdown",
+      round: { index: 0, count: 5, question, starts_in_ms: 2000, ms_left: 17000, answer_window_ms: 15000, answered: false, your_answer: null },
+    }), 50_000);
+    expect(state.room?.round).toMatchObject({ clipStartsAt: 52_000, closesAt: 67_000 });
   });
 
   it("tracks players joining, reconnecting and leaving", () => {

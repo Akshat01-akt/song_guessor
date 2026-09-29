@@ -186,6 +186,7 @@ def _snapshot(room: Room, p: Player, now: int) -> dict:
             "question": q["public"],
             "starts_in_ms": max(0, room.clip_started_at - now),
             "ms_left": max(0, room.clip_started_at + ANSWER_WINDOW_MS - now),
+            "answer_window_ms": ANSWER_WINDOW_MS,
             "answered": p.answer is not None,
             "your_answer": p.answer["selected_song_id"] if p.answer else None,
         }

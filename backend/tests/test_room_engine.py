@@ -317,6 +317,7 @@ def test_reconnect_mid_round_gets_snapshot():
     assert snap["type"] == "room_state" and snap["stage"] == "playing"
     assert snap["round"]["question"]["id"] == "q0" and snap["round"]["your_answer"] == "s01"
     assert snap["round"]["ms_left"] == E.ANSWER_WINDOW_MS - 1500
+    assert snap["round"]["answer_window_ms"] == E.ANSWER_WINDOW_MS
 
 
 def test_play_again_restarts_with_connected_players():

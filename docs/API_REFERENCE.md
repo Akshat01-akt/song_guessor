@@ -101,7 +101,7 @@ Room socket, server → client:
 
 | type | payload |
 |---|---|
-| `room_state` | snapshot after auth and every reconnect: `code, kind, host_id, max_players, settings, stage, you, players[{user_id, name, connected, left, answered, score}], round{index, count, question, starts_in_ms, ms_left, answered, your_answer} \| null, game_over \| null` |
+| `room_state` | snapshot after auth and every reconnect: `code, kind, host_id, max_players, settings, stage, you, players[{user_id, name, connected, left, answered, score}], round{index, count, question, starts_in_ms, ms_left, answer_window_ms, answered, your_answer} \| null, game_over \| null` |
 | `player_joined` | `player` |
 | `player_left` | `user_id`, `temporary` (true while inside the 30 s reconnect grace) |
 | `host_changed` | `host_id` |

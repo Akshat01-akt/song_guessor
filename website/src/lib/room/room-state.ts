@@ -80,12 +80,14 @@ function withRoom(state: RoomState, update: (room: RoomView) => RoomView): RoomS
 
 function onServer(state: RoomState, msg: ServerMessage, now: number): RoomState {
   if (msg.type === "room_state") {
+    // Rejoining mid-round: the clip started before this snapshot, so work back from when answers close.
+    const closesAt = msg.round ? now + msg.round.ms_left : 0;
     const round: LiveRound | null = msg.round && {
       index: msg.round.index,
       count: msg.round.count,
       question: msg.round.question,
-      clipStartsAt: now + msg.round.starts_in_ms,
-      closesAt: now + msg.round.ms_left,
+      clipStartsAt: msg.round.starts_in_ms > 0 ? now + msg.round.starts_in_ms : closesAt - msg.round.answer_window_ms,
+      closesAt,
       myAnswer: msg.round.your_answer,
       answered: msg.round.answered,
       result: null,
