@@ -18,6 +18,8 @@ LeaderboardMode = Literal[
     "random", "artist", "genre", "playlist", "custom", "pack", "daily",
     # game modes
     "classic", "speed", "progressive", "artist_guess", "album_guess", "streak", "lives",
+    # live matches (1v1 and rooms)
+    "multiplayer",
 ]
 
 
