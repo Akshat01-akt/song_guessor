@@ -11,7 +11,7 @@ import type { Quiz } from "./types";
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
 const LOAD_TIMEOUT_MS = 10_000;
 
-class HtmlClipPlayer implements ClipPlayer {
+export class HtmlClipPlayer implements ClipPlayer {
   private audio = new Audio();
 
   constructor() {
@@ -49,6 +49,15 @@ class HtmlClipPlayer implements ClipPlayer {
   }
   play() {
     this.audio.play().catch(() => {}); // blocked → shows as paused; the play button retries
+  }
+  /** Like play(), but reports whether the browser actually started playback (autoplay can block it). */
+  async tryPlay(): Promise<boolean> {
+    try {
+      await this.audio.play();
+      return true;
+    } catch {
+      return false;
+    }
   }
   pause() {
     this.audio.pause();

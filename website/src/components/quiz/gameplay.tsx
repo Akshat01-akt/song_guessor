@@ -59,7 +59,7 @@ export function QuizGameplay({ engine, state }: { engine: QuizEngine; state: Qui
 
       <GuessTimer elapsedMs={state.elapsedMs} limitMs={guessLimitMs(quiz.game_mode)} locked={locked} />
 
-      <ClipStage state={state} color={mode.color} correct={correct} />
+      <ClipStage playing={state.isClipPlaying} revealed={!!state.lastResult} audioUnavailable={state.audioUnavailable} color={mode.color} correct={correct} />
 
       <PlayerBar
         playing={state.isClipPlaying}
@@ -105,14 +105,14 @@ export function QuizGameplay({ engine, state }: { engine: QuizEngine; state: Qui
 }
 
 /** What the player is guessing: the artist, the album, or the song. */
-function labelFor(mode: string, option: QuizOption) {
+export function labelFor(mode: string, option: QuizOption) {
   if (mode === "artist_guess") return option.artist_name ?? option.title;
   if (mode === "album_guess") return option.album ?? option.title;
   return option.artist_name ? `${option.title} — ${option.artist_name}` : option.title;
 }
 
-type Status = "default" | "selected" | "correct" | "wrong";
-function statusFor(state: QuizState, optionId: string): Status {
+export type OptionStatus = "default" | "selected" | "correct" | "wrong";
+function statusFor(state: QuizState, optionId: string): OptionStatus {
   const result = state.lastResult;
   if (!result) return optionId === state.selectedOptionId ? "selected" : "default";
   if (optionId === result.correct_song_id) return "correct";
@@ -120,7 +120,7 @@ function statusFor(state: QuizState, optionId: string): Status {
   return "default";
 }
 
-function Pill({ children }: { children: React.ReactNode }) {
+export function Pill({ children }: { children: React.ReactNode }) {
   return <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm">{children}</span>;
 }
 
@@ -145,13 +145,24 @@ function GuessTimer({ elapsedMs, limitMs, locked }: { elapsedMs: number; limitMs
   );
 }
 
-function ClipStage({ state, color, correct }: { state: QuizState; color: string; correct?: QuizOption }) {
-  const revealed = !!state.lastResult;
+export function ClipStage({
+  playing,
+  revealed,
+  audioUnavailable,
+  color,
+  correct,
+}: {
+  playing: boolean;
+  revealed: boolean;
+  audioUnavailable: boolean;
+  color: string;
+  correct?: QuizOption;
+}) {
   return (
     <div className="relative mx-auto mt-8 grid aspect-square w-full max-w-[260px] place-items-center">
       {/* soft pulse while the clip plays */}
       <AnimatePresence>
-        {state.isClipPlaying && !revealed ? (
+        {playing && !revealed ? (
           <motion.span
             className="absolute inset-0 rounded-[2rem]"
             style={{ background: `color-mix(in srgb, ${color} 18%, transparent)` }}
@@ -192,7 +203,7 @@ function ClipStage({ state, color, correct }: { state: QuizState; color: string;
             transition={{ duration: 0.25 }}
             className="relative grid size-[82%] place-items-center rounded-[2rem] border border-line bg-surface shadow-soft"
           >
-            {state.audioUnavailable ? (
+            {audioUnavailable ? (
               <div className="flex flex-col items-center gap-2 px-6 text-center text-sm text-muted">
                 <VolumeX className="size-8" />
                 Audio unavailable — guess from the options.
@@ -200,9 +211,9 @@ function ClipStage({ state, color, correct }: { state: QuizState; color: string;
             ) : (
               <div className="flex flex-col items-center gap-3">
                 <div className="scale-[2.2]">
-                  <Equalizer playing={state.isClipPlaying} color={color} />
+                  <Equalizer playing={playing} color={color} />
                 </div>
-                <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted">{state.isClipPlaying ? "Listening" : "Paused"}</p>
+                <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted">{playing ? "Listening" : "Paused"}</p>
               </div>
             )}
           </motion.div>
@@ -286,7 +297,7 @@ function LevelSelector({ engine, state }: { engine: QuizEngine; state: QuizState
   );
 }
 
-function OptionTile(props: { index: number; label: string; status: Status; points: number | null; disabled: boolean; onClick: () => void }) {
+export function OptionTile(props: { index: number; label: string; status: OptionStatus; points: number | null; disabled: boolean; onClick: () => void }) {
   const { index, label, status, points, disabled, onClick } = props;
   const tone = {
     default: "border-line bg-surface text-fg",
