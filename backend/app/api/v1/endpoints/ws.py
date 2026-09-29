@@ -16,7 +16,7 @@ from app.core.security import decode_token
 from app.db.session import AsyncSessionLocal
 from app.models.user import User
 from app.schemas.multiplayer import AuthMessage, client_message_adapter, first_error
-from app.services.multiplayer import room_hub
+from app.services.multiplayer import matchmaking, room_hub
 
 router = APIRouter()
 
@@ -114,4 +114,37 @@ async def _forward_events(websocket: WebSocket, pubsub, conn_id: str) -> None:
             continue
         await websocket.send_json(envelope["msg"])
         if envelope["close"]:
+            return
+
+
+@router.websocket("/ws/quick-match")
+async def quick_match_socket(websocket: WebSocket) -> None:
+    await websocket.accept()
+    user = await authenticate(websocket)
+    if user is None:
+        return
+    user_id = str(user.id)
+    pubsub = redis_client.pubsub()
+    await pubsub.subscribe(matchmaking.user_channel(user_id))
+    try:
+        await matchmaking.enqueue_or_match(user_id, user.username)
+        # after queueing, so a client that sees "queued" is really in the
+        # queue; a "matched" already published waits in the pub/sub buffer
+        await websocket.send_json({"type": "queued"})
+        await run_until_first_done(_until_disconnect(websocket), _forward_match(websocket, pubsub))
+    finally:
+        await matchmaking.leave_queue(user_id, user.username)
+        await pubsub.aclose()
+        await close_quietly(websocket)
+
+
+async def _until_disconnect(websocket: WebSocket) -> None:
+    while True:
+        await websocket.receive_text()  # nothing to say while queued; raises on disconnect
+
+
+async def _forward_match(websocket: WebSocket, pubsub) -> None:
+    async for message in pubsub.listen():
+        if message["type"] == "message":
+            await websocket.send_json(json.loads(message["data"]))
             return
