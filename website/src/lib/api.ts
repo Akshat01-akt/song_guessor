@@ -76,6 +76,17 @@ async function refreshAccessToken(): Promise<string | null> {
   }
 }
 
+/** A new access token (shared with any refresh already running); null once the session is over. */
+export function renewAccessToken(): Promise<string | null> {
+  refreshing ??= refreshAccessToken().finally(() => (refreshing = null));
+  return refreshing;
+}
+
+/** Socket URL for a backend path: http→ws, https→wss. */
+export function wsUrl(path: string, base = API_URL): string {
+  return base.replace(/^http/, "ws") + path;
+}
+
 /** FastAPI errors are `{detail: string}` or, for validation, `{detail: [{msg}]}`. */
 async function errorMessage(res: Response): Promise<string> {
   try {
@@ -109,8 +120,7 @@ export async function api<T>(path: string, { method = "GET", body, query }: Opti
   try {
     res = await send(tokens.access());
     if (res.status === 401 && !path.startsWith("/auth/")) {
-      refreshing ??= refreshAccessToken().finally(() => (refreshing = null));
-      const fresh = await refreshing;
+      const fresh = await renewAccessToken();
       if (fresh) res = await send(fresh);
     }
   } catch {

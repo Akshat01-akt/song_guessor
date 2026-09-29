@@ -12,7 +12,7 @@ export type GameMode =
 export type QuizSourceType = "random" | "artist" | "genre" | "playlist" | "custom" | "pack" | "daily";
 export type Difficulty = "easy" | "medium" | "hard" | "mixed";
 export type LeaderboardPeriod = "all_time" | "monthly" | "weekly";
-export type LeaderboardMode = "all" | QuizSourceType | GameMode;
+export type LeaderboardMode = "all" | QuizSourceType | GameMode | "multiplayer";
 
 export interface TokenPair {
   access_token: string;
@@ -43,6 +43,14 @@ export interface ModeStats {
   accuracy: number;
 }
 
+export interface MultiplayerStats {
+  games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  win_rate: number;
+}
+
 export interface UserStats {
   games_played: number;
   total_score: number;
@@ -55,6 +63,12 @@ export interface UserStats {
   weekly_points: number;
   tier: TierInfo;
   modes: ModeStats[];
+  multiplayer: MultiplayerStats;
+}
+
+export interface MatchTag {
+  placement: number | null;
+  player_count: number;
 }
 
 export interface QuizHistoryItem {
@@ -68,6 +82,8 @@ export interface QuizHistoryItem {
   wrong_answers: number;
   best_streak: number;
   completed_at: string;
+  /** Set for multiplayer games. */
+  match: MatchTag | null;
 }
 
 export interface QuizOption {
@@ -199,4 +215,115 @@ export interface DailyChallenge {
   total_players: number;
   daily_streak: number;
   streak_bonus: number;
+}
+
+// --- Multiplayer — docs/API_REFERENCE.md "Multiplayer" ---
+
+export type RoomSourceType = "random" | "artist" | "genre" | "playlist" | "pack";
+export type RoomKind = "private" | "quick";
+export type RoomStage = "lobby" | "starting" | "countdown" | "playing" | "reveal" | "finished";
+
+export interface RoomSettings {
+  source_type: RoomSourceType;
+  difficulty: Difficulty;
+  question_count: number;
+  provider_artist_ids?: string[];
+  genre_names?: string[];
+  playlist_ids?: string[];
+  pack_id?: string | null;
+}
+
+export interface RoomPlayer {
+  user_id: string;
+  name: string;
+  connected: boolean;
+  left: boolean;
+  answered: boolean;
+  score: number;
+}
+
+export interface RoomRound {
+  index: number;
+  count: number;
+  question: QuizQuestion;
+  starts_in_ms: number;
+  ms_left: number;
+  answered: boolean;
+  your_answer: string | null;
+}
+
+export interface Standing {
+  user_id: string;
+  name: string;
+  score: number;
+}
+
+export interface FinalStanding extends Standing {
+  correct: number;
+  best_streak: number;
+  placement: number;
+  result: "win" | "loss" | "draw";
+}
+
+export interface RoundPlayerResult {
+  user_id: string;
+  selected_song_id: string | null;
+  is_correct: boolean;
+  tier: number | null;
+  points: number;
+  total: number;
+}
+
+export interface GameOverMessage {
+  type: "game_over";
+  match_id: string;
+  reason: "completed" | "opponent_left" | "not_enough_players";
+  standings: FinalStanding[];
+}
+
+export type ServerMessage =
+  | {
+      type: "room_state";
+      code: string;
+      kind: RoomKind;
+      host_id: string;
+      max_players: number;
+      settings: RoomSettings;
+      stage: RoomStage;
+      you: string;
+      players: RoomPlayer[];
+      round: RoomRound | null;
+      game_over: GameOverMessage | null;
+    }
+  | { type: "player_joined"; player: RoomPlayer }
+  | { type: "player_left"; user_id: string; temporary: boolean }
+  | { type: "host_changed"; host_id: string }
+  | { type: "settings_changed"; settings: RoomSettings }
+  | { type: "game_starting"; question_count: number | null }
+  | { type: "round_start"; index: number; count: number; question: QuizQuestion; starts_in_ms: number; answer_window_ms: number }
+  | { type: "player_answered"; user_id: string }
+  | { type: "round_result"; index: number; correct_song_id: string; results: RoundPlayerResult[]; standings: Standing[] }
+  | GameOverMessage
+  | { type: "error"; code: string; message: string };
+
+export type ClientMessage =
+  | { type: "update_settings"; settings: RoomSettings }
+  | { type: "start" }
+  | { type: "answer"; question_id: string; selected_song_id: string | null; response_time_ms: number }
+  | { type: "play_again" }
+  | { type: "leave" };
+
+export type QuickMatchMessage =
+  | { type: "queued" }
+  | { type: "matched"; room_code: string; opponent: { id: string; name: string } }
+  | { type: "error"; code: string; message: string };
+
+export interface RoomPreview {
+  exists: boolean;
+  kind: RoomKind | null;
+  player_count: number;
+  max_players: number | null;
+  settings: RoomSettings | null;
+  stage: RoomStage | null;
+  joinable: boolean;
 }

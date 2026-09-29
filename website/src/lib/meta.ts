@@ -74,6 +74,14 @@ export const SOURCES: Record<QuizSourceType, Omit<Meta, "tagline"> & { tagline: 
   daily: { name: "Daily Challenge", tagline: "One shared quiz for everyone today", icon: CalendarDays, color: "#b07a5b" },
 };
 
+/** The two live ways to play (spec: docs/superpowers/specs/2026-09-29-multiplayer-design.md). */
+export const LIVE_MODES = {
+  battle: { name: "1v1 Battle", tagline: "Same songs, head to head", icon: Swords, color: "#c27f64" },
+  room: { name: "Multiplayer Room", tagline: "Play live with up to 8 friends", icon: Users, color: "#7e93ad" },
+} satisfies Record<string, Meta>;
+
+const MULTIPLAYER_BOARD = { name: "Multiplayer", icon: Users, color: LIVE_MODES.room.color };
+
 export const DIFFICULTIES: { value: Difficulty; label: string; hint: string }[] = [
   { value: "easy", label: "Easy", hint: "From the start of the clip" },
   { value: "medium", label: "Medium", hint: "A few seconds in" },
@@ -108,14 +116,13 @@ export const COMING_SOON: { name: string; tagline: string; icon: LucideIcon }[] 
   { name: "Instrumental", tagline: "No vocals — just the music", icon: Piano },
   { name: "Reverse Song", tagline: "Can you guess it backwards?", icon: Rewind },
   { name: "Audio Round", tagline: "Only the drums, bass or vocals", icon: AudioLines },
-  { name: "1v1 Battle", tagline: "Same songs, head to head", icon: Swords },
-  { name: "Multiplayer Room", tagline: "Play live with friends", icon: Users },
   { name: "Tournament", tagline: "Qualify, advance, win", icon: Trophy },
 ];
 
 /** Leaderboard/profile labels for any mode key (source or game mode). */
 export function modeLabel(key: string): string {
   if (key === "all") return "All modes";
+  if (key === "multiplayer") return MULTIPLAYER_BOARD.name;
   return GAME_MODES[key as GameMode]?.name ?? SOURCES[key as QuizSourceType]?.name ?? key;
 }
 
@@ -140,6 +147,14 @@ export function topPercent(rank: number, total: number): string {
 
 /** Icon + colour for a stats/leaderboard mode key (game mode or song source). */
 export function modeMeta(key: string): { icon: LucideIcon; color: string } {
+  if (key === "multiplayer") return MULTIPLAYER_BOARD;
   const meta = GAME_MODES[key as GameMode] ?? SOURCES[key as QuizSourceType];
   return meta ?? { icon: Music, color: "#7d9a86" };
+}
+
+/** 1 → "1st", 12 → "12th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const suffixes = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (suffixes[(v - 20) % 10] ?? suffixes[v] ?? suffixes[0]);
 }
