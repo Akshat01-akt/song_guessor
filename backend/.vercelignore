@@ -1,0 +1,5 @@
+# Never upload secrets or database backups with a CLI deploy.
+.env
+*.dump
+.venv/
+__pycache__/
