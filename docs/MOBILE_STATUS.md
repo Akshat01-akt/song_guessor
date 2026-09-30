@@ -34,7 +34,7 @@ and CI.
 | 14 | Leaderboards | ✅ | all-time/weekly/monthly, per mode, tiers |
 | 15 | Daily challenge | ✅ | one attempt/day + daily leaderboard |
 | 16 | Social | ⬜ | friends, challenge links, private rooms |
-| 17 | Multiplayer | ⏸ | post-MVP |
+| 17 | Multiplayer (1v1 Battle + Multiplayer Room) | 🟡 | Backend done (rooms, quick match, WebSockets, stats). App screens next — plan 3 of `superpowers/specs/2026-09-29-multiplayer-design.md`. |
 | 18 | Analytics / Crashlytics | ⬜ | no Firebase dependency yet |
 | 19 | Monetization | ⏸ | post-MVP |
 | 20 | Testing | 🟡 | `test/checkpoint_scoring_test.dart`, `test/music_background_test.dart`. No integration tests. |
@@ -43,8 +43,8 @@ and CI.
 ### Deferred game modes (⏸)
 
 Built later on purpose. They show as "Soon" cards on the Play tab:
-lyrics, emoji song, instrumental, reverse song, audio round, 1v1,
-multiplayer room, tournament.
+lyrics, emoji song, instrumental, reverse song, audio round, tournament.
+(1v1 and multiplayer room are in progress — Phase 17.)
 
 ## Next up (in order)
 
@@ -65,3 +65,5 @@ multiplayer room, tournament.
 | 2026-09-26 | Dark is the default theme (saved light/system choices still win). Animated corner watermarks matched to each icon (`AnimatedWatermark`: rings for mics, spinning records, flickering flames, beating hearts, shining trophies…) on quiz cards and Profile rank/stat/mode tiles; `LightSweep` on the rank card and Your-rank bar; podium stage lights and a sparkling trophy; aurora glows + twinkling specks in every screen background. |
 | 2026-09-26 | Renamed to **Songzy** (display name on Android/iOS/web, `AppConstants.appName`); package id and Dart package stay `song_guessor`. Splash uses the `logo_one` artwork (`assets/logo/logo_splash.png`, cropped) with turning light rays, neon sonar rings and orbiting sparkles. Fixed `pubspec.yaml` asset entries (folder needs a trailing `/`). |
 | 2026-09-26 | Home greeting is now `TimeOfDayHeader`: an animated sky per time of day (morning sunrise + birds, afternoon sun + clouds, evening sunset behind hills + first stars, night moon + twinkling and shooting stars) with the period and current time; switches as the hour turns. Profile name card restyled like Quick Play on shared `VinylStage` (record, light sweep, equalizer) + `SonarNotes` (rings and rising notes round the avatar). Tests: `test/time_of_day_header_test.dart`. |
+| 2026-09-29 | Multiplayer backend (Phase 17) done: rooms by code, quick-match 1v1, live rounds over WebSockets, win/loss record, Multiplayer leaderboard; first backend tests (`backend/tests`, 49 passing). App screens not started. |
+| 2026-09-30 | Database moved to Supabase Postgres (Mumbai) — `backend/scripts/migrate_to_supabase.sh` copies the local DB and checks row counts; backend connects through Supabase's transaction pooler (`NullPool`, no prepared-statement cache). No app/website changes; they still only talk to the backend. |

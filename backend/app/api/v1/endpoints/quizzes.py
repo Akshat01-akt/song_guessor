@@ -9,6 +9,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.schemas.quiz import QuizCreateRequest, QuizPublic, QuizSessionPublic
 from app.services import quiz_service
+from app.services.multiplayer import match_store
 
 router = APIRouter()
 
@@ -30,6 +31,8 @@ async def create_quiz(
 
 @router.get("/{quiz_id}", response_model=QuizPublic)
 async def get_quiz(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db)) -> QuizPublic:
+    if await match_store.is_match_quiz(db, quiz_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found")
     quiz = await quiz_service.get_quiz_public(db, quiz_id)
     if quiz is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found")
@@ -46,6 +49,8 @@ async def start_quiz_session(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> QuizSessionPublic:
+    if await match_store.is_match_quiz(db, quiz_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found")
     try:
         return await quiz_service.start_session(db, current_user.id, quiz_id)
     except quiz_service.QuizConflictError as exc:

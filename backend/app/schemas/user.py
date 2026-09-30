@@ -30,6 +30,19 @@ class ModeStats(BaseModel):
     accuracy: float  # 0.0-1.0
 
 
+class MultiplayerStats(BaseModel):
+    games: int
+    wins: int
+    losses: int
+    draws: int
+    win_rate: float  # 0.0-1.0
+
+
+class MatchTag(BaseModel):
+    placement: int | None
+    player_count: int
+
+
 class UserStats(BaseModel):
     games_played: int
     total_score: int
@@ -42,6 +55,7 @@ class UserStats(BaseModel):
     weekly_points: int
     tier: TierInfo
     modes: list[ModeStats]  # only modes the player has completed a quiz in, most-played first
+    multiplayer: MultiplayerStats
 
 
 class QuizHistoryItem(BaseModel):
@@ -55,3 +69,4 @@ class QuizHistoryItem(BaseModel):
     wrong_answers: int
     best_streak: int
     completed_at: datetime
+    match: MatchTag | None = None  # set for multiplayer games

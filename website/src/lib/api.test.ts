@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { api, ApiError, tokens } from "./api";
+import { api, ApiError, tokens, wsUrl } from "./api";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -52,5 +52,12 @@ describe("api client", () => {
     await expect(api("/auth/login", { method: "POST", body: {} })).rejects.toEqual(
       new ApiError("value is not a valid email", 422),
     );
+  });
+});
+
+describe("wsUrl", () => {
+  test("turns the API base into a socket URL", () => {
+    expect(wsUrl("/ws/quick-match", "http://localhost:8000/api/v1")).toBe("ws://localhost:8000/api/v1/ws/quick-match");
+    expect(wsUrl("/ws/rooms/ABC234", "https://api.songzy.app/api/v1")).toBe("wss://api.songzy.app/api/v1/ws/rooms/ABC234");
   });
 });

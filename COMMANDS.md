@@ -35,6 +35,8 @@ cd backend && docker compose exec backend alembic upgrade head   # apply DB migr
 ```bash
 curl http://localhost:8000/api/v1/health  # → {"status":"ok","database":"up","redis":"up"}
 cd backend && docker compose logs -f backend
+cd backend && docker compose exec backend pip install -r requirements-dev.txt   # once per container build
+cd backend && docker compose exec backend pytest                                 # backend tests (own DB + Redis db 15)
 cd backend && docker compose down         # stop (data is kept in a volume)
 ```
 

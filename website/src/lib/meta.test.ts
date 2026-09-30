@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modeMeta, timeAgo, topPercent } from "./meta";
+import { COMING_SOON, modeLabel, modeMeta, ordinal, timeAgo, topPercent } from "./meta";
 
 describe("timeAgo", () => {
   const now = Date.parse("2026-09-26T12:00:00Z");
@@ -27,5 +27,25 @@ describe("modeMeta", () => {
   it("falls back for unknown keys", () => {
     expect(modeMeta("speed").color).toBe("#c2a261");
     expect(modeMeta("nope").color).toBeDefined();
+  });
+});
+
+describe("multiplayer meta", () => {
+  it("labels the multiplayer board", () => {
+    expect(modeLabel("multiplayer")).toBe("Multiplayer");
+    expect(modeMeta("multiplayer").color).toBe("#7e93ad");
+  });
+
+  it("no longer lists live modes as coming soon", () => {
+    expect(COMING_SOON.map((m) => m.name)).not.toContain("1v1 Battle");
+    expect(COMING_SOON.map((m) => m.name)).not.toContain("Multiplayer Room");
+  });
+});
+
+describe("ordinal", () => {
+  it("uses English suffixes", () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map(ordinal)).toEqual([
+      "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th",
+    ]);
   });
 });

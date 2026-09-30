@@ -1,3 +1,5 @@
+import functools
+import html
 import secrets
 import uuid
 from datetime import datetime, timezone
@@ -129,20 +131,60 @@ async def request_password_reset(db: AsyncSession, email: str) -> None:
     email is registered — revealing that would let anyone enumerate
     registered accounts through this endpoint."""
     result = await db.execute(select(User).where(User.email == email))
-    if result.scalar_one_or_none() is None:
+    user = result.scalar_one_or_none()
+    if user is None:
         return
 
     otp = f"{secrets.randbelow(1_000_000):06d}"
     await redis_client.set(_otp_key(email), otp, ex=OTP_TTL_SECONDS)
     await redis_client.delete(_otp_attempts_key(email))
 
+    body, html_body = _password_reset_email(user.username, otp, OTP_TTL_SECONDS // 60)
     await anyio.to_thread.run_sync(
-        email_service.send_email,
-        email,
-        "Your SongGuessor password reset code",
-        f"Your password reset code is {otp}. It expires in 10 minutes.\n\n"
-        "If you didn't request this, you can safely ignore this email.",
+        functools.partial(
+            email_service.send_email, email, "Your Songzy password reset OTP", body, html=html_body
+        )
     )
+
+
+def _password_reset_email(username: str, otp: str, expiry_minutes: int) -> tuple[str, str]:
+    """Returns the (plain text, HTML) versions of the password-reset email."""
+    text = f"""Hi {username},
+
+We received a request to reset the password for your Songzy account.
+
+Your password reset OTP is:
+
+{otp}
+
+This OTP is valid for {expiry_minutes} minutes.
+
+For your security:
+
+* Do not share this OTP with anyone.
+* If you did not request a password reset, you can safely ignore this email.
+
+If you need help, please contact Songzy Support.
+
+Happy Guessing! 🎵
+
+Songzy Team
+"""
+    html_body = f"""<p>Hi {html.escape(username)},</p>
+<p>We received a request to reset the password for your Songzy account.</p>
+<p>Your password reset OTP is:</p>
+<p style="font-size: 24px; letter-spacing: 4px;"><strong>{otp}</strong></p>
+<p>This OTP is valid for <strong>{expiry_minutes} minutes</strong>.</p>
+<p>For your security:</p>
+<ul>
+  <li>Do not share this OTP with anyone.</li>
+  <li>If you did not request a password reset, you can safely ignore this email.</li>
+</ul>
+<p>If you need help, please contact Songzy Support.</p>
+<p>Happy Guessing! 🎵</p>
+<p><strong>Songzy Team</strong></p>
+"""
+    return text, html_body
 
 
 async def reset_password(db: AsyncSession, email: str, otp: str, new_password: str) -> None:

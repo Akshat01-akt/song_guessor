@@ -1,3 +1,6 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
@@ -7,10 +10,21 @@ from slowapi.middleware import SlowAPIMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
+from app.services.multiplayer import room_hub
 
 settings = get_settings()
 
-app = FastAPI(title="SongGuessor API", debug=settings.debug)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        await room_hub.abandon_orphaned_matches()
+    except Exception:  # never block startup on housekeeping
+        logging.getLogger(__name__).exception("Couldn't clean up orphaned multiplayer matches")
+    yield
+
+
+app = FastAPI(title="SongGuessor API", debug=settings.debug, lifespan=lifespan)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

@@ -13,6 +13,8 @@ import type {
   QuizHistoryItem,
   QuizPack,
   QuizSession,
+  RoomPreview,
+  RoomSettings,
   TokenPair,
   User,
   UserStats,
@@ -66,4 +68,10 @@ export const dailyApi = {
   status: () => api<DailyChallenge>("/daily-challenge"),
   quiz: () => api<Quiz>("/daily-challenge/quiz"),
   leaderboard: () => api<Leaderboard>("/daily-challenge/leaderboard", { query: { limit: 50 } }),
+};
+
+export const roomApi = {
+  create: (settings: RoomSettings, maxPlayers: number) =>
+    api<{ code: string }>("/rooms", { method: "POST", body: { settings, max_players: maxPlayers } }),
+  preview: (code: string) => api<RoomPreview>(`/rooms/${encodeURIComponent(code)}`),
 };

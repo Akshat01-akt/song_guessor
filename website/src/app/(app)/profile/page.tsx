@@ -12,10 +12,12 @@ import {
   Moon,
   Star,
   Sun,
+  Swords,
   Target,
   type LucideIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, IconTile, Stagger, StaggerItem } from "@/components/ui/card";
@@ -24,9 +26,9 @@ import { Dialog, Equalizer } from "@/components/ui/dialog";
 import { AnimatedNumber, Avatar, ErrorState, SectionLabel, Segmented, Skeleton } from "@/components/ui/misc";
 import { Watermark } from "@/components/ui/watermark";
 import { errorText } from "@/lib/api";
-import { formatNumber, formatPercent, GAME_MODES, modeLabel, modeMeta, SOURCES, TIERS, timeAgo } from "@/lib/meta";
+import { formatNumber, formatPercent, GAME_MODES, LIVE_MODES, modeLabel, modeMeta, ordinal, SOURCES, TIERS, timeAgo } from "@/lib/meta";
 import { useHistory, useStats } from "@/lib/queries";
-import type { QuizHistoryItem, User, UserStats } from "@/lib/types";
+import type { MultiplayerStats, QuizHistoryItem, User, UserStats } from "@/lib/types";
 import { useAuth } from "@/providers/auth-provider";
 import { useTheme, type ThemeChoice } from "@/providers/theme-provider";
 
@@ -78,6 +80,13 @@ export default function ProfilePage() {
             <>
               <SectionLabel>Points by mode</SectionLabel>
               <ModeBreakdown stats={stats.data} />
+            </>
+          ) : null}
+
+          {stats.data ? (
+            <>
+              <SectionLabel>Multiplayer</SectionLabel>
+              <MultiplayerCard stats={stats.data.multiplayer} />
             </>
           ) : null}
         </div>
@@ -322,10 +331,45 @@ function ModeBreakdown({ stats }: { stats: UserStats }) {
   );
 }
 
+function MultiplayerCard({ stats }: { stats: MultiplayerStats }) {
+  if (stats.games === 0) {
+    return (
+      <Card className="flex items-center gap-3 text-sm text-muted">
+        <Swords className="size-5 shrink-0" />
+        <span>
+          No live games yet —{" "}
+          <Link href="/multiplayer" className="font-medium text-primary hover:underline">
+            play a 1v1 or a room
+          </Link>
+          .
+        </span>
+      </Card>
+    );
+  }
+  const tiles = [
+    { label: "Games", value: formatNumber(stats.games) },
+    { label: "Wins", value: formatNumber(stats.wins) },
+    { label: "Losses", value: formatNumber(stats.losses) },
+    { label: "Draws", value: formatNumber(stats.draws) },
+    { label: "Win rate", value: formatPercent(stats.win_rate) },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      {tiles.map((t) => (
+        <div key={t.label} className={clsx(ROW, "text-center")}>
+          <p className="font-display text-2xl font-semibold tabular-nums text-fg">{t.value}</p>
+          <p className="text-xs text-muted">{t.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function HistoryRow({ item }: { item: QuizHistoryItem }) {
   const source = SOURCES[item.source_type];
-  // Non-classic games are named by their game mode, classic ones by their song source (as the app).
-  const mode = item.game_mode === "classic" ? source : GAME_MODES[item.game_mode];
+  const live = item.match ? (item.match.player_count === 2 ? LIVE_MODES.battle : LIVE_MODES.room) : null;
+  // Live games are named by their live mode; non-classic by game mode; classic by song source (as the app).
+  const mode = live ?? (item.game_mode === "classic" ? source : GAME_MODES[item.game_mode]);
   const Icon = mode?.icon ?? source.icon;
   const answered = item.correct_answers + item.wrong_answers;
   const difficulty = item.difficulty[0].toUpperCase() + item.difficulty.slice(1);
@@ -335,8 +379,9 @@ function HistoryRow({ item }: { item: QuizHistoryItem }) {
         <Icon className="size-5" />
       </IconTile>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-fg">{item.quiz_name ?? mode?.name ?? source.name}</span>
+        <span className="block truncate font-medium text-fg">{live ? live.name : (item.quiz_name ?? mode?.name ?? source.name)}</span>
         <span className="block truncate text-xs text-muted">
+          {item.match?.placement ? `${ordinal(item.match.placement)} of ${item.match.player_count} · ` : ""}
           {difficulty} · {item.correct_answers}/{answered} correct · {timeAgo(item.completed_at)}
         </span>
       </span>

@@ -11,7 +11,9 @@ from app.api.v1.endpoints import (
     quiz_packs,
     quiz_sessions,
     quizzes,
+    rooms,
     users,
+    ws,
 )
 
 api_router = APIRouter()
@@ -26,3 +28,5 @@ api_router.include_router(quiz_packs.router, prefix="/quiz-packs", tags=["quiz-p
 api_router.include_router(quiz_sessions.router, prefix="/quiz-sessions", tags=["quiz-sessions"])
 api_router.include_router(leaderboards.router, prefix="/leaderboards", tags=["leaderboards"])
 api_router.include_router(daily_challenge.router, prefix="/daily-challenge", tags=["daily-challenge"])
+api_router.include_router(rooms.router, prefix="/rooms", tags=["multiplayer"])
+api_router.include_router(ws.router, tags=["multiplayer"])
