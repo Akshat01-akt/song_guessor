@@ -27,8 +27,22 @@ cp backend/.env.example backend/.env      # then set JWT_SECRET_KEY (see the com
 ```bash
 open -a Docker                            # Docker Desktop must be running
 cd backend && docker compose up -d        # starts postgres, redis and the API
-cd backend && docker compose exec backend alembic upgrade head   # apply DB migrations (first run / after new migrations)
 ```
+
+**Migrations (first run / after new migrations)**
+
+> ⚠️ Check which database `DATABASE_URL` in `backend/.env` points at before
+> migrating. If it's the Supabase URL (`…pooler.supabase.com…`), the API
+> and a plain `alembic upgrade head` both use the **production** database.
+> To migrate only the local Docker database, override the URL:
+
+```bash
+cd backend && docker compose exec -e DATABASE_URL=postgresql+asyncpg://songguessor:songguessor@postgres:5432/songguessor backend alembic upgrade head
+```
+
+To develop against the local database instead of production, set
+`DATABASE_URL=postgresql+asyncpg://songguessor:songguessor@postgres:5432/songguessor`
+in `backend/.env` and run `cd backend && docker compose up -d` again.
 
 **Check / stop**
 
